@@ -6,32 +6,33 @@ import PhraseCard from '../../components/PhraseCard.astro';
 const allCards = await getCollection('cards');
 
 const categories = [
-  { key: 'all', label: '全部' },
-  { key: 'emergency', label: '急诊' },
-  { key: 'registration', label: '挂号' },
-  { key: 'payment', label: '支付' },
-  { key: 'pharmacy', label: '取药' },
-  { key: 'consultation', label: '问诊' },
+  { key: 'all', i18n: 'cards.cat.all' },
+  { key: 'emergency', i18n: 'cards.cat.emergency' },
+  { key: 'registration', i18n: 'cards.cat.registration' },
+  { key: 'payment', i18n: 'cards.cat.payment' },
+  { key: 'pharmacy', i18n: 'cards.cat.pharmacy' },
+  { key: 'consultation', i18n: 'cards.cat.consultation' },
 ];
 
 const sortedCards = allCards.sort((a, b) => a.data.card_id.localeCompare(b.data.card_id));
 ---
 
-<BaseLayout title="话术卡" description="可直接出示给医护人员的双语话术卡">
+<BaseLayout title="Phrase Cards" description="Bilingual phrase cards you can show to medical staff">
   <section style="padding: 32px 0 8px;">
-    <h1 style="font-size: 28px; margin: 0 0 8px;">话术卡</h1>
+    <h1 style="font-size: 28px; margin: 0 0 8px;" data-i18n="cards.title">Phrase Cards</h1>
     <p style="color: var(--text-muted); margin: 0 0 20px;">
-      共 {allCards.length} 张。每张卡只表达一个意图——点开后把屏幕转向医护人员即可。
+      {allCards.length} <span data-i18n="cards.desc">cards. Each says one thing — open it and turn the screen to the staff.</span>
     </p>
 
-    <div class="filters" role="tablist" aria-label="按分类筛选">
+    <div class="filters" role="tablist" aria-label="Filter by category">
       {categories.map((c) => (
         <button
           class:list={['filter-btn', { active: c.key === 'all' }]}
           data-category={c.key}
           role="tab"
           aria-selected={c.key === 'all'}
-        >{c.label}</button>
+          data-i18n={c.i18n}
+        >{c.i18n}</button>
       ))}
     </div>
   </section>
@@ -53,7 +54,7 @@ const sortedCards = allCards.sort((a, b) => a.data.card_id.localeCompare(b.data.
             verifiedAt: entry.data.verified_at,
           }}
         />
-        <a class="card-link" href={`/cards/${entry.data.card_id.toLowerCase()}/`}>查看独立卡片 →</a>
+        <a class="card-link" href={`/cards/${entry.data.card_id.toLowerCase()}/`}><span data-i18n="cards.viewcard">Open standalone card</span> →</a>
       </div>
     ))}
   </div>

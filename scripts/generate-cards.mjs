@@ -8,6 +8,7 @@
 
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { descriptions } from './descriptions.i18n.mjs';
 
 const OUT_DIR = new URL('../src/content/cards/', import.meta.url).pathname;
 const VERIFIED = '2026-11-26';
@@ -254,9 +255,11 @@ for (const card of cards) {
     `tier: ${card.tier}`,
     `city: [all]`,
     `verified_at: ${VERIFIED}`,
-    `scenario: "${card.scenario}"`,
+    `scenario:`,
+    ...['zh', 'en', 'ja'].map((l) => `  ${l}: "${(descriptions[card.card_id]?.scenario?.[l] ?? card.scenario).replaceAll('"', '\\"')}"`),
     `pronunciation: "${card.pronunciation.replaceAll('"', '\\"')}"`,
-    `usage: "${card.usage.replaceAll('"', '\\"')}"`,
+    `usage:`,
+    ...['zh', 'en', 'ja'].map((l) => `  ${l}: "${(descriptions[card.card_id]?.usage?.[l] ?? card.usage).replaceAll('"', '\\"')}"`),
     `medical_reviewed: ${card.tier === 'yellow' ? 'false' : 'true'}`,
     'phrases:',
     ...card.phrases.map((p) =>
@@ -271,9 +274,9 @@ for (const card of cards) {
     '',
     `> ${card.scenario}`,
     '',
+    `<!-- scenario / usage 的多语版本见上方 frontmatter，由前端按界面语言渲染 -->`,
     `**发音提示**：${card.pronunciation}`,
     '',
-    `**使用方式**：${card.usage}`,
     '',
     '---',
     '',

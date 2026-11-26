@@ -66,7 +66,44 @@
           ]
         },
         "scenario": {
-          "type": "string"
+          "type": "object",
+          "properties": {
+            "zh": {
+              "type": "string"
+            },
+            "en": {
+              "type": "string"
+            },
+            "ja": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "zh",
+            "en",
+            "ja"
+          ],
+          "additionalProperties": false
+        },
+        "usage": {
+          "type": "object",
+          "properties": {
+            "zh": {
+              "type": "string"
+            },
+            "en": {
+              "type": "string"
+            },
+            "ja": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "zh",
+            "en",
+            "ja"
+          ],
+          "additionalProperties": false
         },
         "phrases": {
           "type": "array",
@@ -102,10 +139,6 @@
         "pronunciation": {
           "type": "string"
         },
-        "usage": {
-          "type": "string",
-          "default": "把屏幕转向医护人员即可。"
-        },
         "medical_reviewed": {
           "type": "boolean",
           "default": false
@@ -121,6 +154,7 @@
         "tier",
         "verified_at",
         "scenario",
+        "usage",
         "phrases"
       ],
       "additionalProperties": false

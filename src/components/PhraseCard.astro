@@ -6,16 +6,22 @@ interface Phrase {
   text: string;
 }
 
+interface I18nText {
+  zh: string;
+  en: string;
+  ja: string;
+}
+
 interface Props {
   card: {
     cardId: string;
     title: string;
     category: string;
     tier: string;
-    scenario: string;
+    scenario: I18nText;
     phrases: Phrase[];
     pronunciation?: string;
-    usage: string;
+    usage: I18nText;
     medicalReviewed: boolean;
     verifiedAt: Date | string;
   };
@@ -24,10 +30,10 @@ interface Props {
 
 const { card, detail = false } = Astro.props;
 
-const tierLabel: Record<string, string> = {
-  green: '通用话术',
-  yellow: '需医疗复核',
-  red: '医疗内容',
+const tierKey: Record<string, string> = {
+  green: 'card.tier.green',
+  yellow: 'card.tier.yellow',
+  red: 'card.tier.red',
 };
 
 const dateStr = typeof card.verifiedAt === 'string'
@@ -39,10 +45,10 @@ const dateStr = typeof card.verifiedAt === 'string'
   <header>
     <div class="card-meta">
       <span class="card-id">{card.cardId}</span>
-      <span class:list={['badge', `badge-${card.tier}`]}>{tierLabel[card.tier]}</span>
+      <span class:list={['badge', `badge-${card.tier}`]} data-tier-key={tierKey[card.tier]}>General phrase</span>
     </div>
     <h2>{card.title}</h2>
-    <p class="scenario">{card.scenario}</p>
+    <p class="scenario" data-desc={JSON.stringify(card.scenario)}>{card.scenario.en}</p>
   </header>
 
   <div class="phrases">
@@ -56,15 +62,17 @@ const dateStr = typeof card.verifiedAt === 'string'
 
   {detail && card.pronunciation && (
     <div class="pronunciation">
-      <strong>发音提示</strong>：{card.pronunciation}
+      <strong data-i18n="card.pronunciation">Pronunciation</strong>：{card.pronunciation}
     </div>
   )}
 
   <footer>
-    <p class="usage">{card.usage}</p>
+    <p class="usage" data-desc={JSON.stringify(card.usage)}>{card.usage.en}</p>
     <p class="tier-note">
-      核实于 {dateStr}
-      {card.tier === 'yellow' && !card.medicalReviewed && ' · ⏳ 待医疗复核'}
+      <span data-i18n="card.verified">Verified</span> {dateStr}
+      {card.tier === 'yellow' && !card.medicalReviewed && (
+        <span> · ⏳ <span data-i18n="card.pending">Pending medical review</span></span>
+      )}
     </p>
   </footer>
 </article>
@@ -115,9 +123,19 @@ const dateStr = typeof card.verifiedAt === 'string'
     border-radius: 10px;
     border: 1px solid var(--border);
   }
-  .phrase:first-child {
+  /* 默认高亮中文（给医护看）；客户端 i18n 会按用户语言把高亮移到母语栏 */
+  .phrase[data-lang='zh'] {
     background: var(--primary-light);
     border-color: transparent;
+  }
+  .phrase.is-user-lang {
+    background: var(--primary-light);
+    border-color: var(--primary);
+    border-width: 2px;
+  }
+  .phrase.is-user-lang .phrase-label::after {
+    content: ' ←';
+    color: var(--primary);
   }
   .phrase-label {
     font-size: 12px;

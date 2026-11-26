@@ -1,0 +1,263 @@
+---
+/**
+ * 站点内反馈组件
+ * 用户在站点内填表 → 提交时 JS 构造预填好的 GitHub Issue URL 并打开新标签页
+ * 用户只需在 GitHub 点一次「Submit new issue」，无需复制粘贴、无需找入口
+ */
+---
+
+<button class="fab" id="feedback-fab" type="button" aria-label="Feedback">
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+  </svg>
+  <span data-i18n="feedback.openbtn">Feedback</span>
+</button>
+
+<div class="overlay" id="feedback-overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
+    <button class="close" id="feedback-close" type="button" aria-label="Close">×</button>
+    <h2 id="feedback-title" data-i18n="feedback.title">Report an issue / request</h2>
+    <p class="subtitle" data-i18n="feedback.subtitle">No GitHub account needed. We will turn this into an issue automatically.</p>
+
+    <form id="feedback-form">
+      <label>
+        <span data-i18n="feedback.page">Page</span>
+        <input type="text" id="f-page" name="page" readonly />
+      </label>
+
+      <label>
+        <span data-i18n="feedback.type">Type</span>
+        <select id="f-type" name="type">
+          <option value="error" data-i18n="feedback.type.error">Wrong information</option>
+          <option value="outdated" data-i18n="feedback.type.outdated">Outdated information</option>
+          <option value="translation" data-i18n="feedback.type.translation">Translation issue</option>
+          <option value="suggestion" data-i18n="feedback.type.suggestion">Suggestion</option>
+        </select>
+      </label>
+
+      <label>
+        <span data-i18n="feedback.current">Current content</span>
+        <textarea id="f-current" name="current" rows="2"></textarea>
+      </label>
+
+      <label>
+        <span data-i18n="feedback.suggest">Suggested change</span>
+        <textarea id="f-suggest" name="suggest" rows="3" required></textarea>
+      </label>
+
+      <label>
+        <span data-i18n="feedback.source">Source (optional)</span>
+        <input type="text" id="f-source" name="source" data-i18n-ph="feedback.source.ph" placeholder="Official link, on-site check, or personal experience" />
+      </label>
+
+      <label>
+        <span data-i18n="feedback.contact">Contact (optional)</span>
+        <input type="text" id="f-contact" name="contact" data-i18n-ph="feedback.contact.ph" placeholder="So we can follow up" />
+      </label>
+
+      <p class="note" data-i18n="feedback.note">You will be taken to a pre-filled GitHub page — just click "Submit new issue". No copy-pasting needed.</p>
+
+      <div class="actions">
+        <button type="button" class="btn-cancel" id="feedback-cancel" data-i18n="feedback.cancel">Cancel</button>
+        <button type="submit" class="btn-submit" id="feedback-submit" data-i18n="feedback.submit">Submit report</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // GitHub 仓库地址——部署前替换为真实地址
+  const REPO = 'https://github.com/example/china-health-101';
+  const TITLE_PREFIX = '[Feedback]';
+
+  const fab = document.getElementById('feedback-fab') as HTMLButtonElement;
+  const overlay = document.getElementById('feedback-overlay') as HTMLDivElement;
+  const closeBtn = document.getElementById('feedback-close') as HTMLButtonElement;
+  const cancelBtn = document.getElementById('feedback-cancel') as HTMLButtonElement;
+  const form = document.getElementById('feedback-form') as HTMLFormElement;
+  const pageInput = document.getElementById('f-page') as HTMLInputElement;
+  const submitBtn = document.getElementById('feedback-submit') as HTMLButtonElement;
+
+  function openDialog() {
+    pageInput.value = location.pathname + location.search;
+    overlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function closeDialog() {
+    overlay.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  fab.addEventListener('click', openDialog);
+  closeBtn.addEventListener('click', closeDialog);
+  cancelBtn.addEventListener('click', closeDialog);
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeDialog();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !overlay.hidden) closeDialog();
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const type = data.get('type') || 'suggestion';
+    const page = data.get('page') || '';
+    const current = (data.get('current') as string || '').trim();
+    const suggest = (data.get('suggest') as string || '').trim();
+    const source = (data.get('source') as string || '').trim();
+    const contact = (data.get('contact') as string || '').trim();
+
+    if (!suggest) return;
+
+    const lang = (document.documentElement.lang || 'en').toUpperCase();
+    const title = `${TITLE_PREFIX} [${lang}] ${suggest.slice(0, 60)}`;
+
+    const body = [
+      `**Type**: ${type}`,
+      `**Page**: ${page}`,
+      `**Reported from**: ${lang}`,
+      '',
+      '**Current content**:',
+      current || '(not filled)',
+      '',
+      '**Suggested change**:',
+      suggest,
+      '',
+      '**Source**:',
+      source || '(not provided)',
+      '',
+      '**Contact**:',
+      contact || '(not provided)',
+      '',
+      '---',
+      '_Submitted via the 101 Handbook feedback form._',
+    ].join('\n');
+
+    const issueUrl = `${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+
+    submitBtn.disabled = true;
+    window.open(issueUrl, '_blank', 'noopener,noreferrer');
+
+    setTimeout(() => {
+      closeDialog();
+      submitBtn.disabled = false;
+      form.reset();
+    }, 800);
+  });
+</script>
+
+<style>
+  .fab {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 11px 16px;
+    border: none;
+    border-radius: 24px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(0,0,0,.2);
+    cursor: pointer;
+  }
+  .fab:hover { opacity: .92; }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0,0,0,.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .overlay[hidden] { display: none; }
+
+  .dialog {
+    background: var(--surface);
+    color: var(--text);
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 14px;
+    padding: 24px;
+    position: relative;
+    box-shadow: 0 10px 40px rgba(0,0,0,.3);
+  }
+  .close {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    background: none;
+    border: none;
+    font-size: 26px;
+    color: var(--text-muted);
+    cursor: pointer;
+    line-height: 1;
+  }
+  .dialog h2 { margin: 0 0 4px; font-size: 20px; }
+  .subtitle { margin: 0 0 18px; font-size: 13px; color: var(--text-muted); }
+
+  form label {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  form label span { display: block; margin-bottom: 4px; }
+  form input, form select, form textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    box-sizing: border-box;
+  }
+  form input[readonly] {
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+  .note {
+    font-size: 12px;
+    color: var(--text-muted);
+    background: var(--bg);
+    padding: 10px 12px;
+    border-radius: 8px;
+    line-height: 1.6;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 16px;
+  }
+  .actions button {
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-cancel {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-submit {
+    background: var(--primary);
+    border: 1px solid var(--primary);
+    color: #fff;
+  }
+  .btn-submit:disabled { opacity: .6; cursor: wait; }
+</style>

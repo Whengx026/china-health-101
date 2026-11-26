@@ -2,116 +2,80 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="首页">
+<BaseLayout title="Home">
   <section class="hero">
-    <div class="hero-badge">免费 · 开源 · 持续更新</div>
-    <h1>在中国看病，<br/><span>不再靠猜。</span></h1>
+    <div class="hero-badge" data-i18n="home.badge">Free · Open Source · Always Updated</div>
+    <h1><span data-i18n="home.title1">Getting care in China,</span><br/><span class="accent" data-i18n="home.title2">without the guesswork.</span></h1>
     <p class="hero-sub">
-      面向在华 / 来华外国人的就医流程指南。<br/>
-      把挂号、分诊、支付、取药的隐性规则，变成你能照着做的步骤和能直接出示的卡片。
+      <span data-i18n="home.sub1">A healthcare navigation handbook for foreigners in China.</span><br/>
+      <span data-i18n="home.sub2">Turning the unwritten rules into steps you can follow — and cards you can show.</span>
     </p>
     <div class="hero-actions">
-      <a href="/cards/" class="btn">浏览话术卡 →</a>
-      <a href="/about/" class="btn btn-outline">了解项目</a>
+      <a href="/cards/" class="btn" data-i18n="home.cta1">Browse phrase cards</a>
+      <a href="/about/" class="btn btn-outline" data-i18n="home.cta2">About the project</a>
     </div>
   </section>
 
   <section class="features">
-    <h2>手册能提供什么</h2>
+    <h2 data-i18n="home.features.title">What the handbook offers</h2>
     <div class="feature-grid">
       <div class="feature">
         <div class="feature-icon">🗣️</div>
-        <h3>直接出示的话术卡</h3>
-        <p>中英日双语，手机竖屏一屏可读。把屏幕转向医护，不用开口也能说清楚。</p>
+        <h3 data-i18n="home.f1.title">Show-it phrase cards</h3>
+        <p data-i18n="home.f1.desc">Bilingual, one screen per card. Turn your phone to the nurse — no speaking needed.</p>
       </div>
       <div class="feature">
         <div class="feature-icon">🧭</div>
-        <h3>照着做的流程</h3>
-        <p>按用户旅程组织：出发前、找到对的地方、就诊现场、特殊情况。不做诊断，只讲流程。</p>
+        <h3 data-i18n="home.f2.title">Step-by-step flows</h3>
+        <p data-i18n="home.f2.desc">Organized by your journey. No diagnosis — just process.</p>
       </div>
       <div class="feature">
         <div class="feature-icon">🌍</div>
-        <h3>多语言与本地化</h3>
-        <p>英文为主，多语种社区校对。广州、杭州首批实地核对，信息标注来源与时间。</p>
+        <h3 data-i18n="home.f3.title">Multilingual & local</h3>
+        <p data-i18n="home.f3.desc">English first, community-reviewed. Guangzhou & Hangzhou field-checked first.</p>
       </div>
     </div>
   </section>
 
   <section class="boundary">
-    <h2>我们不做的事</h2>
-    <div class="disclaimer">
-      本手册<strong>不提供诊断、用药剂量或治疗方案</strong>。涉及医疗判断的问题，请咨询具备资质的专业医疗机构。所有内容分级标注，黄灯内容经医疗负责人复核后发布。
+    <h2 data-i18n="home.boundary.title">What we do NOT do</h2>
+    <div class="disclaimer" data-i18n="home.boundary.text">
+      We do not provide diagnosis, dosage, or treatment plans. For medical judgment, consult a qualified professional.
     </div>
   </section>
 
   <section class="cta">
-    <h2>让手册变得更好</h2>
-    <p>发现信息有误？懂一门外语？想认领一座城市？<strong>不需要会 Git</strong>，填个表单就能参与。</p>
-    <a href="https://github.com/example/china-health-101/issues" class="btn">参与贡献</a>
+    <h2 data-i18n="home.cta.title">Make it better</h2>
+    <p data-i18n="home.cta.text">Found an error? Speak a language? Want to adopt a city? You do NOT need to know Git — just fill in a form.</p>
+    <button class="btn" id="home-feedback" data-i18n="home.cta.btn">Contribute</button>
   </section>
 </BaseLayout>
 
 <style>
-  .hero {
-    padding: 64px 0 48px;
-    text-align: center;
-  }
+  .hero { padding: 64px 0 48px; text-align: center; }
   .hero-badge {
-    display: inline-block;
-    padding: 6px 14px;
-    background: var(--primary-light);
-    color: var(--primary);
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 700;
-    margin-bottom: 20px;
+    display: inline-block; padding: 6px 14px; background: var(--primary-light);
+    color: var(--primary); border-radius: 20px; font-size: 13px;
+    font-weight: 700; margin-bottom: 20px;
   }
-  .hero h1 {
-    font-size: clamp(32px, 7vw, 48px);
-    line-height: 1.2;
-    margin: 0 0 20px;
-    letter-spacing: -0.02em;
-  }
-  .hero h1 span { color: var(--primary); }
-  .hero-sub {
-    font-size: 17px;
-    color: var(--text-muted);
-    line-height: 1.8;
-    margin: 0 auto 28px;
-    max-width: 520px;
-  }
-  .hero-actions {
-    display: flex;
-    gap: 12px;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-
+  .hero h1 { font-size: clamp(32px, 7vw, 48px); line-height: 1.2; margin: 0 0 20px; letter-spacing: -0.02em; }
+  .hero h1 .accent { color: var(--primary); }
+  .hero-sub { font-size: 17px; color: var(--text-muted); line-height: 1.8; margin: 0 auto 28px; max-width: 520px; }
+  .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
   section { margin-bottom: 56px; }
-  section h2 {
-    font-size: 24px;
-    margin: 0 0 20px;
-  }
-  .feature-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 16px;
-  }
-  .feature {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 20px;
-  }
+  section h2 { font-size: 24px; margin: 0 0 20px; }
+  .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .feature { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
   .feature-icon { font-size: 28px; margin-bottom: 10px; }
   .feature h3 { font-size: 16px; margin: 0 0 6px; }
   .feature p { font-size: 14px; color: var(--text-muted); margin: 0; line-height: 1.7; }
-
-  .cta {
-    text-align: center;
-    padding: 40px 20px;
-    background: var(--primary-light);
-    border-radius: var(--radius);
-  }
+  .cta { text-align: center; padding: 40px 20px; background: var(--primary-light); border-radius: var(--radius); }
   .cta p { color: var(--text-muted); margin-bottom: 20px; }
+  #home-feedback { border: none; cursor: pointer; }
 </style>
+
+<script>
+  document.getElementById('home-feedback')?.addEventListener('click', () => {
+    document.getElementById('feedback-fab')?.click();
+  });
+</script>

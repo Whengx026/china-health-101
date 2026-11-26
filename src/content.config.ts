@@ -15,7 +15,17 @@ const cards = defineCollection({
     tier: tierSchema,
     city: z.array(citySchema).default(['all']),
     verified_at: z.coerce.date(),
-    scenario: z.string(),
+    // scenario/usage 是给使用者看的说明，按界面语言渲染
+    scenario: z.object({
+      zh: z.string(),
+      en: z.string(),
+      ja: z.string(),
+    }),
+    usage: z.object({
+      zh: z.string(),
+      en: z.string(),
+      ja: z.string(),
+    }),
     phrases: z.array(z.object({
       lang: z.string(),      // zh, en, ja, ko, ru, ar, fr
       flag: z.string(),      // 🇨🇳 等
@@ -23,7 +33,6 @@ const cards = defineCollection({
       text: z.string(),      // 话术内容
     })).min(2, '至少提供两种语言'),
     pronunciation: z.string().optional(),
-    usage: z.string().default('把屏幕转向医护人员即可。'),
     medical_reviewed: z.boolean().default(false),
   }),
 });

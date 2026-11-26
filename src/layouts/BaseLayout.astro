@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import Feedback from '../components/Feedback.astro';
+import { LANG_LABELS, SUPPORTED_LANGS } from '../i18n/ui';
 
 interface Props {
   title: string;
@@ -10,23 +12,35 @@ const { title, description = 'Free, open-source healthcare navigation handbook f
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
-    <title>{title} · 101 手册</title>
+    <title>{title} · 101</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
     <header class="site-header">
       <div class="container">
-        <a href="/" class="brand">101<span>·</span>手册</a>
-        <nav>
-          <a href="/cards/">话术卡</a>
-          <a href="/about/">关于</a>
-        </nav>
+        <a href="/" class="brand">101<span>·</span></a>
+        <div class="header-right">
+          <nav>
+            <a href="/cards/" data-i18n="nav.cards">Phrase Cards</a>
+            <a href="/about/" data-i18n="nav.about">About</a>
+          </nav>
+          <div class="lang-switch" role="group" aria-label="Language">
+            {SUPPORTED_LANGS.map((lang) => (
+              <button
+                type="button"
+                data-lang-btn={lang}
+                title={LANG_LABELS[lang]}
+                aria-label={LANG_LABELS[lang]}
+              >{lang.toUpperCase()}</button>
+            ))}
+          </div>
+        </div>
       </div>
     </header>
 
@@ -37,11 +51,51 @@ const { title, description = 'Free, open-source healthcare navigation handbook f
     <footer class="site-footer">
       <div class="container">
         <p>
-          免费 · 开源 · CC BY-NC-SA 4.0 ｜
+          <span data-i18n="footer.free">Free · Open Source · CC BY-NC-SA 4.0</span> ｜
           <a href="https://github.com/example/china-health-101">GitHub</a> ｜
-          仅供流程参考，不构成医疗建议
+          <span data-i18n="footer.disclaimer">For navigation only, not medical advice</span>
         </p>
       </div>
     </footer>
+
+    <Feedback />
+
+    <script>
+      import { initI18n } from '../i18n/client';
+      initI18n();
+    </script>
   </body>
 </html>
+
+<style>
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .lang-switch {
+    display: flex;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .lang-switch button {
+    background: var(--surface);
+    color: var(--text-muted);
+    border: none;
+    border-right: 1px solid var(--border);
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .lang-switch button:last-child { border-right: none; }
+  .lang-switch button.active {
+    background: var(--primary);
+    color: #fff;
+  }
+  @media (max-width: 560px) {
+    .header-right { gap: 10px; }
+    .site-header nav { gap: 10px; font-size: 13px; }
+  }
+</style>
