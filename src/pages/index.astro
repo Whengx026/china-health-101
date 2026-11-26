@@ -1,0 +1,117 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="首页">
+  <section class="hero">
+    <div class="hero-badge">免费 · 开源 · 持续更新</div>
+    <h1>在中国看病，<br/><span>不再靠猜。</span></h1>
+    <p class="hero-sub">
+      面向在华 / 来华外国人的就医流程指南。<br/>
+      把挂号、分诊、支付、取药的隐性规则，变成你能照着做的步骤和能直接出示的卡片。
+    </p>
+    <div class="hero-actions">
+      <a href="/cards/" class="btn">浏览话术卡 →</a>
+      <a href="/about/" class="btn btn-outline">了解项目</a>
+    </div>
+  </section>
+
+  <section class="features">
+    <h2>手册能提供什么</h2>
+    <div class="feature-grid">
+      <div class="feature">
+        <div class="feature-icon">🗣️</div>
+        <h3>直接出示的话术卡</h3>
+        <p>中英日双语，手机竖屏一屏可读。把屏幕转向医护，不用开口也能说清楚。</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🧭</div>
+        <h3>照着做的流程</h3>
+        <p>按用户旅程组织：出发前、找到对的地方、就诊现场、特殊情况。不做诊断，只讲流程。</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🌍</div>
+        <h3>多语言与本地化</h3>
+        <p>英文为主，多语种社区校对。广州、杭州首批实地核对，信息标注来源与时间。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="boundary">
+    <h2>我们不做的事</h2>
+    <div class="disclaimer">
+      本手册<strong>不提供诊断、用药剂量或治疗方案</strong>。涉及医疗判断的问题，请咨询具备资质的专业医疗机构。所有内容分级标注，黄灯内容经医疗负责人复核后发布。
+    </div>
+  </section>
+
+  <section class="cta">
+    <h2>让手册变得更好</h2>
+    <p>发现信息有误？懂一门外语？想认领一座城市？<strong>不需要会 Git</strong>，填个表单就能参与。</p>
+    <a href="https://github.com/example/china-health-101/issues" class="btn">参与贡献</a>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding: 64px 0 48px;
+    text-align: center;
+  }
+  .hero-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    background: var(--primary-light);
+    color: var(--primary);
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: clamp(32px, 7vw, 48px);
+    line-height: 1.2;
+    margin: 0 0 20px;
+    letter-spacing: -0.02em;
+  }
+  .hero h1 span { color: var(--primary); }
+  .hero-sub {
+    font-size: 17px;
+    color: var(--text-muted);
+    line-height: 1.8;
+    margin: 0 auto 28px;
+    max-width: 520px;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  section { margin-bottom: 56px; }
+  section h2 {
+    font-size: 24px;
+    margin: 0 0 20px;
+  }
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .feature {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .feature-icon { font-size: 28px; margin-bottom: 10px; }
+  .feature h3 { font-size: 16px; margin: 0 0 6px; }
+  .feature p { font-size: 14px; color: var(--text-muted); margin: 0; line-height: 1.7; }
+
+  .cta {
+    text-align: center;
+    padding: 40px 20px;
+    background: var(--primary-light);
+    border-radius: var(--radius);
+  }
+  .cta p { color: var(--text-muted); margin-bottom: 20px; }
+</style>

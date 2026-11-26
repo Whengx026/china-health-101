@@ -1,0 +1,115 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PhraseCard from '../../components/PhraseCard.astro';
+
+const allCards = await getCollection('cards');
+
+const categories = [
+  { key: 'all', label: '全部' },
+  { key: 'emergency', label: '急诊' },
+  { key: 'registration', label: '挂号' },
+  { key: 'payment', label: '支付' },
+  { key: 'pharmacy', label: '取药' },
+  { key: 'consultation', label: '问诊' },
+];
+
+const sortedCards = allCards.sort((a, b) => a.data.card_id.localeCompare(b.data.card_id));
+---
+
+<BaseLayout title="话术卡" description="可直接出示给医护人员的双语话术卡">
+  <section style="padding: 32px 0 8px;">
+    <h1 style="font-size: 28px; margin: 0 0 8px;">话术卡</h1>
+    <p style="color: var(--text-muted); margin: 0 0 20px;">
+      共 {allCards.length} 张。每张卡只表达一个意图——点开后把屏幕转向医护人员即可。
+    </p>
+
+    <div class="filters" role="tablist" aria-label="按分类筛选">
+      {categories.map((c) => (
+        <button
+          class:list={['filter-btn', { active: c.key === 'all' }]}
+          data-category={c.key}
+          role="tab"
+          aria-selected={c.key === 'all'}
+        >{c.label}</button>
+      ))}
+    </div>
+  </section>
+
+  <div class="card-grid" id="card-grid">
+    {sortedCards.map((entry) => (
+      <div class="card-item" data-category={entry.data.category}>
+        <PhraseCard
+          card={{
+            cardId: entry.data.card_id,
+            title: entry.data.title,
+            category: entry.data.category,
+            tier: entry.data.tier,
+            scenario: entry.data.scenario,
+            phrases: entry.data.phrases,
+            pronunciation: entry.data.pronunciation,
+            usage: entry.data.usage,
+            medicalReviewed: entry.data.medical_reviewed,
+            verifiedAt: entry.data.verified_at,
+          }}
+        />
+        <a class="card-link" href={`/cards/${entry.data.card_id.toLowerCase()}/`}>查看独立卡片 →</a>
+      </div>
+    ))}
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll('.filter-btn');
+    const items = document.querySelectorAll('.card-item');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = (btn as HTMLElement).dataset.category;
+        buttons.forEach((b) => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-selected', String(b === btn));
+        });
+        items.forEach((item) => {
+          const visible = cat === 'all' || (item as HTMLElement).dataset.category === cat;
+          (item as HTMLElement).style.display = visible ? '' : 'none';
+        });
+      });
+    });
+  </script>
+</BaseLayout>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .filter-btn {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 20px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .filter-btn:hover { border-color: var(--primary); }
+  .filter-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    padding-bottom: 32px;
+  }
+  .card-item { display: flex; flex-direction: column; }
+  .card-link {
+    margin-top: 8px;
+    font-size: 13px;
+    text-align: right;
+  }
+</style>

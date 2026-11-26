@@ -1,0 +1,45 @@
+import { defineCollection, z } from 'astro:content';
+import { glob } from 'astro/loaders';
+
+const tierSchema = z.enum(['green', 'yellow', 'red']);
+const citySchema = z.enum(['all', 'guangzhou', 'hangzhou', 'shanghai', 'shenzhen', 'beijing']);
+const categorySchema = z.enum(['emergency', 'registration', 'payment', 'pharmacy', 'consultation']);
+
+// 话术卡集合：数据驱动，一份内容生成卡片页 + 列表页
+const cards = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/cards' }),
+  schema: z.object({
+    card_id: z.string().regex(/^[A-Z]{2}-\d{3}$/, 'card_id 格式应为 XX-000'),
+    title: z.string(),
+    category: categorySchema,
+    tier: tierSchema,
+    city: z.array(citySchema).default(['all']),
+    verified_at: z.coerce.date(),
+    scenario: z.string(),
+    phrases: z.array(z.object({
+      lang: z.string(),      // zh, en, ja, ko, ru, ar, fr
+      flag: z.string(),      // 🇨🇳 等
+      label: z.string(),     // 中文 / English / 日本語
+      text: z.string(),      // 话术内容
+    })).min(2, '至少提供两种语言'),
+    pronunciation: z.string().optional(),
+    usage: z.string().default('把屏幕转向医护人员即可。'),
+    medical_reviewed: z.boolean().default(false),
+  }),
+});
+
+// 场景页集合
+const scenes = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/scenes' }),
+  schema: z.object({
+    title: z.string(),
+    section: z.enum(['01', '02', '03', '04']),
+    tier: tierSchema,
+    city: z.array(citySchema).default(['all']),
+    lang: z.string().default('en'),
+    verified_at: z.coerce.date(),
+    source: z.string(),
+  }),
+});
+
+export const collections = { cards, scenes };

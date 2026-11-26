@@ -1,0 +1,170 @@
+---
+interface Phrase {
+  lang: string;
+  flag: string;
+  label: string;
+  text: string;
+}
+
+interface Props {
+  card: {
+    cardId: string;
+    title: string;
+    category: string;
+    tier: string;
+    scenario: string;
+    phrases: Phrase[];
+    pronunciation?: string;
+    usage: string;
+    medicalReviewed: boolean;
+    verifiedAt: Date | string;
+  };
+  detail?: boolean;
+}
+
+const { card, detail = false } = Astro.props;
+
+const tierLabel: Record<string, string> = {
+  green: '通用话术',
+  yellow: '需医疗复核',
+  red: '医疗内容',
+};
+
+const dateStr = typeof card.verifiedAt === 'string'
+  ? card.verifiedAt
+  : card.verifiedAt.toISOString().slice(0, 10);
+---
+
+<article class:list={['phrase-card', { 'is-detail': detail }]} data-tier={card.tier}>
+  <header>
+    <div class="card-meta">
+      <span class="card-id">{card.cardId}</span>
+      <span class:list={['badge', `badge-${card.tier}`]}>{tierLabel[card.tier]}</span>
+    </div>
+    <h2>{card.title}</h2>
+    <p class="scenario">{card.scenario}</p>
+  </header>
+
+  <div class="phrases">
+    {card.phrases.map((p) => (
+      <div class="phrase" data-lang={p.lang}>
+        <div class="phrase-label">{p.flag} {p.label}</div>
+        <div class="phrase-text">{p.text}</div>
+      </div>
+    ))}
+  </div>
+
+  {detail && card.pronunciation && (
+    <div class="pronunciation">
+      <strong>发音提示</strong>：{card.pronunciation}
+    </div>
+  )}
+
+  <footer>
+    <p class="usage">{card.usage}</p>
+    <p class="tier-note">
+      核实于 {dateStr}
+      {card.tier === 'yellow' && !card.medicalReviewed && ' · ⏳ 待医疗复核'}
+    </p>
+  </footer>
+</article>
+
+<style>
+  .phrase-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .card-id {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: .05em;
+  }
+  h2 {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.3;
+  }
+  .scenario {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .phrases {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .phrase {
+    padding: 12px 14px;
+    background: var(--bg);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .phrase:first-child {
+    background: var(--primary-light);
+    border-color: transparent;
+  }
+  .phrase-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .phrase-text {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.5;
+    word-break: break-word;
+  }
+
+  .pronunciation {
+    font-size: 13px;
+    color: var(--text-muted);
+    padding: 10px 12px;
+    background: var(--bg);
+    border-radius: 8px;
+  }
+
+  footer {
+    border-top: 1px dashed var(--border);
+    padding-top: 10px;
+  }
+  .usage {
+    margin: 0 0 4px;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .tier-note {
+    margin: 0;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* 详情页：适合截图分享的独立卡片 */
+  .is-detail {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 28px;
+  }
+  .is-detail h2 { font-size: 26px; }
+  .is-detail .phrase-text { font-size: 20px; }
+
+  @media print {
+    .phrase-card { box-shadow: none; break-inside: avoid; }
+  }
+</style>

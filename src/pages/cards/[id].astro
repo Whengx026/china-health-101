@@ -1,0 +1,65 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PhraseCard from '../../components/PhraseCard.astro';
+
+export async function getStaticPaths() {
+  const cards = await getCollection('cards');
+  return cards.map((card) => ({
+    params: { id: card.data.card_id.toLowerCase() },
+    props: { card },
+  }));
+}
+
+const { card } = Astro.props;
+const { card_id, title, category, tier, scenario, phrases, pronunciation, usage, medical_reviewed, verified_at } = card.data;
+
+const categoryLabel: Record<string, string> = {
+  emergency: '急诊', registration: '挂号', payment: '支付',
+  pharmacy: '取药', consultation: '问诊',
+};
+---
+
+<BaseLayout title={`${card_id} ${title}`} description={scenario}>
+  <div style="padding: 24px 0 8px;">
+    <a href="/cards/" style="font-size: 14px;">← 返回话术卡列表</a>
+  </div>
+
+  <PhraseCard
+    card={{
+      cardId: card_id,
+      title,
+      category,
+      tier,
+      scenario,
+      phrases,
+      pronunciation,
+      usage,
+      medicalReviewed: medical_reviewed,
+      verifiedAt: verified_at,
+    }}
+    detail={true}
+  />
+
+  <div class="card-actions">
+    <button onclick="window.print()" class="btn btn-outline">打印 / 存为 PDF</button>
+    <a href="https://github.com/example/china-health-101/issues/new?template=info-update.md" class="btn btn-outline">信息有误？反馈</a>
+  </div>
+
+  <div class="disclaimer" style="margin-top: 24px;">
+    <strong>提示</strong>：本卡片仅帮助表达，不构成医疗建议。诊断、用药与治疗请咨询具备资质的专业医疗机构。
+  </div>
+</BaseLayout>
+
+<style>
+  .card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 24px;
+  }
+  @media print {
+    .card-actions, .disclaimer, .site-header, .site-footer { display: none !important; }
+  }
+</style>

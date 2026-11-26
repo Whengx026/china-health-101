@@ -1,0 +1,18 @@
+{
+  "name": "china-health-101",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Free, open-source healthcare navigation handbook for foreigners in China",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "lint": "node scripts/validate-content.mjs",
+    "generate:cards": "node scripts/generate-cards.mjs"
+  },
+  "devDependencies": {
+    "astro": "^5.18.2"
+  }
+}

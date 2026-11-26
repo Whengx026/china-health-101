@@ -1,0 +1,47 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Free, open-source healthcare navigation handbook for foreigners in China.' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title} · 101 手册</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a href="/" class="brand">101<span>·</span>手册</a>
+        <nav>
+          <a href="/cards/">话术卡</a>
+          <a href="/about/">关于</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>
+          免费 · 开源 · CC BY-NC-SA 4.0 ｜
+          <a href="https://github.com/example/china-health-101">GitHub</a> ｜
+          仅供流程参考，不构成医疗建议
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

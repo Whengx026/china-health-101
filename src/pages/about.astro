@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="关于">
+  <section style="padding: 32px 0;">
+    <h1 style="font-size: 30px; margin: 0 0 16px;">关于 101 手册</h1>
+    <p style="font-size: 16px; line-height: 1.9; color: var(--text);">
+      中国就医的很多规则——挂号、分诊、支付、保险直付、取药——对本地人是常识，
+      对外国人却是一片黑箱。101 手册把这些隐性规则翻译成<strong>能照着做的步骤</strong>
+      和<strong>可以直接出示给医护看的卡片</strong>。
+    </p>
+    <p style="font-size: 15px; line-height: 1.9; color: var(--text-muted);">
+      手册免费、开源，采用 CC BY-NC-SA 4.0 许可。我们只做流程导航，不做诊断；
+      涉及医疗判断的内容一律引导至付费专业咨询。
+    </p>
+
+    <h2 style="font-size: 20px; margin: 36px 0 12px;">设计原则</h2>
+    <ol style="line-height: 2;">
+      <li><strong>用户体验优先</strong> — 按用户旅程组织，移动端一屏可读，卡片可截图。</li>
+      <li><strong>工程性与自动化</strong> — Markdown 唯一信源，网页 / PDF / 卡片自动派生。</li>
+      <li><strong>人人可参与</strong> — 不会 Git 也能纠错、认领城市、校对翻译。</li>
+    </ol>
+
+    <h2 style="font-size: 20px; margin: 36px 0 12px;">当前覆盖</h2>
+    <p style="color: var(--text-muted); font-size: 15px; line-height: 1.8;">
+      30 张话术卡（急诊 / 挂号 / 支付 / 取药 / 问诊），中英日三语。
+      广州、杭州为 Phase 1 实地核对城市，上海、深圳将在 Phase 2 补全。
+    </p>
+
+    <h2 style="font-size: 20px; margin: 36px 0 12px;">参与我们</h2>
+    <p style="color: var(--text-muted); font-size: 15px; line-height: 1.8;">
+      发现错误、补充信息、认领城市或语种——欢迎通过
+      <a href="https://github.com/example/china-health-101/issues">GitHub Issues</a> 参与。
+      参与指南见 <a href="https://github.com/example/china-health-101/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>。
+    </p>
+  </section>
+</BaseLayout>

@@ -1,0 +1,82 @@
+{
+  "$ref": "#/definitions/scenes",
+  "definitions": {
+    "scenes": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "section": {
+          "type": "string",
+          "enum": [
+            "01",
+            "02",
+            "03",
+            "04"
+          ]
+        },
+        "tier": {
+          "type": "string",
+          "enum": [
+            "green",
+            "yellow",
+            "red"
+          ]
+        },
+        "city": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "all",
+              "guangzhou",
+              "hangzhou",
+              "shanghai",
+              "shenzhen",
+              "beijing"
+            ]
+          },
+          "default": [
+            "all"
+          ]
+        },
+        "lang": {
+          "type": "string",
+          "default": "en"
+        },
+        "verified_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "integer",
+              "format": "unix-time"
+            }
+          ]
+        },
+        "source": {
+          "type": "string"
+        },
+        "$schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "section",
+        "tier",
+        "verified_at",
+        "source"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

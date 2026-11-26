@@ -33,9 +33,23 @@
 
 ## 本地预览
 
+需要 Node.js ≥ 18.20.8（推荐 22+）。
+
 ```bash
-# 待 Phase 1 站点骨架完成后补充
+pnpm install
+pnpm dev          # 开发服务器 http://localhost:4321
+pnpm lint         # 内容源校验（frontmatter / 分级 / 语言）
+pnpm build        # 构建静态站点到 dist/
+pnpm preview      # 预览构建产物
 ```
+
+## 内容生产流程
+
+话术卡是数据驱动的——`src/content/cards/` 下的每个 Markdown 文件自动生成一张卡片页和列表项。
+
+- **新增卡片**：复制模板 → 填 frontmatter → `pnpm build` 即出页面
+- **批量加语种**：改 `scripts/generate-cards.mjs` 后运行 `pnpm generate:cards`
+- **改卡片外观**：编辑 `src/components/PhraseCard.astro`（所有卡片同步生效）
 
 ## 许可
 
