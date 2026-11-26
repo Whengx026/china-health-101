@@ -97,6 +97,17 @@ export const dict: Record<Lang, Record<string, string>> = {
     'feedback.success': 'Done! Please click "Submit new issue" on the page that just opened.',
     'feedback.cancel': 'Cancel',
     'feedback.openbtn': 'Feedback',
+
+    'print.page': 'Print Cards',
+    'print.desc': 'Print on A4, then cut along the dashed lines. Each card shows Chinese + your language — hand it to medical staff.',
+    'print.lang': 'Card language',
+    'print.cat': 'Category',
+    'print.select': 'Select',
+    'print.btn': 'Print / Save as PDF',
+    'print.hint': 'Tip: set margins to "None" and enable "Background graphics" in the print dialog for best results.',
+    'print.cut': 'cut here',
+    'print.title': 'Phrase Cards',
+    'print.nav.print': 'Print',
   },
 
   zh: {
@@ -181,6 +192,17 @@ export const dict: Record<Lang, Record<string, string>> = {
     'feedback.success': '已完成！请在刚打开的页面点击「Submit new issue」。',
     'feedback.cancel': '取消',
     'feedback.openbtn': '反馈',
+
+    'print.page': '打印话术卡',
+    'print.desc': '用 A4 纸打印，沿虚线裁剪即可。每张卡含中文 + 你选择语言的对照，裁下来直接递给医护。',
+    'print.lang': '卡片语言',
+    'print.cat': '分类',
+    'print.select': '选择',
+    'print.btn': '打印 / 存为 PDF',
+    'print.hint': '提示：打印时请将页边距设为「无」，并勾选「背景图形」，效果最佳。',
+    'print.cut': '沿此裁剪',
+    'print.title': '话术卡',
+    'print.nav.print': '打印',
   },
 
   ja: {
@@ -265,5 +287,16 @@ export const dict: Record<Lang, Record<string, string>> = {
     'feedback.success': '完了です！開いたページで「Submit new issue」を押してください。',
     'feedback.cancel': 'キャンセル',
     'feedback.openbtn': 'フィードバック',
+
+    'print.page': 'カードを印刷',
+    'print.desc': 'A4 用紙に印刷し、破線に沿って切ってください。各カードには中国語と選択言語が並び、医療スタッフに渡せます。',
+    'print.lang': 'カードの言語',
+    'print.cat': '分類',
+    'print.select': '選択',
+    'print.btn': '印刷 / PDF保存',
+    'print.hint': 'ヒント：印刷時に余白を「なし」にし、「背景の図形」を有効にすると最適です。',
+    'print.cut': 'ここで切る',
+    'print.title': 'フレーズカード',
+    'print.nav.print': '印刷',
   },
 };

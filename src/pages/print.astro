@@ -1,0 +1,204 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const allCards = await getCollection('cards');
+const sortedCards = allCards.sort((a, b) => a.data.card_id.localeCompare(b.data.card_id));
+
+const categories = [
+  { key: 'all', i18n: 'cards.cat.all' },
+  { key: 'emergency', i18n: 'cards.cat.emergency' },
+  { key: 'registration', i18n: 'cards.cat.registration' },
+  { key: 'payment', i18n: 'cards.cat.payment' },
+  { key: 'pharmacy', i18n: 'cards.cat.pharmacy' },
+  { key: 'consultation', i18n: 'cards.cat.consultation' },
+];
+---
+
+<BaseLayout title="Print Cards" description="Printable A4 phrase cards with cut lines">
+  <section class="print-controls no-print">
+    <h1 data-i18n="print.page">Print Cards</h1>
+    <p class="desc" data-i18n="print.desc">Print on A4, then cut along the dashed lines.</p>
+
+    <div class="control-row">
+      <label>
+        <span data-i18n="print.lang">Card language</span>
+        <select id="print-lang">
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+          <option value="zh">中文</option>
+          <option value="ko">한국어</option>
+          <option value="ru">Русский</option>
+          <option value="ar">العربية</option>
+          <option value="fr">Français</option>
+        </select>
+      </label>
+      <label>
+        <span data-i18n="print.cat">Category</span>
+        <select id="print-cat">
+          {categories.map((c) => (
+            <option value={c.key} data-i18n={c.i18n}>{c.key}</option>
+          ))}
+        </select>
+      </label>
+      <button class="btn" id="print-btn" data-i18n="print.btn">Print / Save as PDF</button>
+    </div>
+    <p class="hint" data-i18n="print.hint">Tip: set margins to None and enable Background graphics.</p>
+  </section>
+
+  <!-- 打印区域：A4 排版，每张卡带虚线裁切线 -->
+  <div class="print-sheet" id="print-sheet">
+    {sortedCards.map((entry) => {
+      const zh = entry.data.phrases.find((p) => p.lang === 'zh');
+      return (
+        <div class="cut-card" data-category={entry.data.category} data-cardid={entry.data.card_id}>
+          <div class="cut-line-label no-print" data-i18n="print.cut">cut here</div>
+          <div class="card-inner">
+            <div class="card-head">
+              <span class="card-id">{entry.data.card_id}</span>
+              <span class="card-title">{entry.data.title}</span>
+            </div>
+            <div class="card-phrase zh-phrase">
+              <span class="lang-tag">中文 · 给医护看</span>
+              <span class="phrase-body" data-zh={zh?.text || ''}>{zh?.text || ''}</span>
+            </div>
+            <div class="card-phrase target-phrase">
+              <span class="lang-tag target-tag" data-target-label>English</span>
+              <span class="phrase-body target-body" data-phrases={JSON.stringify(entry.data.phrases)}>{zh?.text || ''}</span>
+            </div>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+
+  <script>
+    const langSelect = document.getElementById('print-lang');
+    const catSelect = document.getElementById('print-cat');
+    const langLabels = { en: 'English', ja: '日本語', zh: '中文', ko: '한국어', ru: 'Русский', ar: 'العربية', fr: 'Français' };
+
+    // 目标语言切换：从 DOM 的 data-phrases 读取多语话术（无需额外序列化）
+    function updateLang(lang) {
+      document.querySelectorAll('.cut-card').forEach((card) => {
+        const body = card.querySelector('.target-body');
+        const label = card.querySelector('.target-tag');
+        if (!body) return;
+        let phrases = [];
+        try { phrases = JSON.parse(body.getAttribute('data-phrases') || '[]'); } catch {}
+        const target = phrases.find((p) => p.lang === lang);
+        // 找不到目标语言时回退到英文，再回退到中文
+        const fallback = phrases.find((p) => p.lang === 'en') || phrases.find((p) => p.lang === 'zh');
+        if (body) body.textContent = (target || fallback)?.text || '';
+        if (label) label.textContent = langLabels[lang] || lang;
+      });
+    }
+
+    langSelect.addEventListener('change', () => updateLang(langSelect.value));
+
+    // 分类筛选
+    catSelect.addEventListener('change', () => {
+      const cat = catSelect.value;
+      document.querySelectorAll('.cut-card').forEach((card) => {
+        card.style.display = (cat === 'all' || card.getAttribute('data-category') === cat) ? '' : 'none';
+      });
+    });
+
+    document.getElementById('print-btn').addEventListener('click', () => window.print());
+
+    // 初始化目标语言（默认英文）
+    updateLang(langSelect.value);
+
+    // 语言切换器变化时同步打印语言（若界面切到非中英日则保持英文）
+    document.addEventListener('h101:langchange', (e) => {
+      const uiLang = e.detail.lang;
+      if (['en', 'ja', 'zh'].includes(uiLang)) {
+        langSelect.value = uiLang;
+        updateLang(uiLang);
+      }
+    });
+  </script>
+</BaseLayout>
+
+<style>
+  .print-controls { padding: 32px 0 20px; }
+  .print-controls h1 { font-size: 28px; margin: 0 0 8px; }
+  .desc { color: var(--text-muted); margin: 0 0 20px; }
+  .control-row {
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin-bottom: 12px;
+  }
+  .control-row label { font-size: 13px; font-weight: 600; }
+  .control-row label span { display: block; margin-bottom: 5px; }
+  .control-row select {
+    padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface); color: var(--text); font-size: 14px;
+  }
+  .hint { font-size: 12px; color: var(--text-muted); }
+
+  /* ===== 屏幕预览 ===== */
+  .print-sheet {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+    max-width: 794px; /* A4 宽度 @96dpi */
+    margin: 0 auto 40px;
+    background: #fff;
+    padding: 10mm;
+  }
+  .cut-card {
+    position: relative;
+    border: 1px dashed #bbb;
+    margin: 2mm;
+    min-height: 42mm;
+    box-sizing: border-box;
+  }
+  .cut-line-label {
+    position: absolute; top: -1px; right: 4px;
+    font-size: 9px; color: #999; background: #fff; padding: 0 4px;
+  }
+  .card-inner { padding: 3mm; display: flex; flex-direction: column; gap: 2mm; height: 100%; }
+  .card-head { display: flex; align-items: baseline; gap: 6px; border-bottom: 1px solid #e5e5e5; padding-bottom: 1.5mm; }
+  .card-id { font-size: 10px; font-weight: 700; color: #888; }
+  .card-title { font-size: 13px; font-weight: 700; color: #1a1a1a; }
+  .card-phrase { display: flex; flex-direction: column; gap: 1mm; }
+  .lang-tag { font-size: 9px; color: #888; font-weight: 600; }
+  .zh-phrase .phrase-body { font-size: 13px; color: #1a1a1a; line-height: 1.35; }
+  .target-phrase { background: #e8f4f0; border-radius: 3px; padding: 2mm; margin-top: auto; }
+  .target-tag { color: #1a6d5a; }
+  .target-phrase .phrase-body { font-size: 13px; font-weight: 700; color: #14503f; line-height: 1.35; }
+
+  /* ===== 打印样式 ===== */
+  @page { size: A4; margin: 8mm; }
+  @media print {
+    :global(body) { background: #fff !important; }
+    :global(.no-print),
+    :global(.site-header),
+    :global(.site-footer),
+    :global(.fab) { display: none !important; }
+    :global(.container) { max-width: none !important; padding: 0 !important; margin: 0 !important; }
+    .print-sheet {
+      display: grid !important;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      background: #fff;
+    }
+    .cut-card {
+      border: 1px dashed #999;
+      margin: 1.5mm;
+      min-height: 44mm;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .card-inner { padding: 2.5mm; }
+    .card-title { font-size: 12px; }
+    .zh-phrase .phrase-body, .target-phrase .phrase-body { font-size: 12px; }
+    .target-phrase { background: #e8f4f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+  @media screen and (max-width: 600px) {
+    .print-sheet { grid-template-columns: 1fr; padding: 4mm; }
+  }
+</style>
