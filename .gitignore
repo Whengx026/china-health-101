@@ -1,0 +1,20 @@
+# 构建产物
+dist/
+build/
+_site/
+*.pdf
+
+# 依赖
+node_modules/
+__pycache__/
+.venv/
+
+# 编辑器 / 系统
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# 本地配置
+.env
+.env.local
