@@ -2,6 +2,7 @@
 dist/
 build/
 _site/
+.astro/
 *.pdf
 
 # 依赖
