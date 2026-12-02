@@ -27,10 +27,6 @@ const categories = [
           <option value="en">English</option>
           <option value="ja">日本語</option>
           <option value="zh">中文</option>
-          <option value="ko">한국어</option>
-          <option value="ru">Русский</option>
-          <option value="ar">العربية</option>
-          <option value="fr">Français</option>
         </select>
       </label>
       <label>
@@ -75,7 +71,7 @@ const categories = [
   <script>
     const langSelect = document.getElementById('print-lang');
     const catSelect = document.getElementById('print-cat');
-    const langLabels = { en: 'English', ja: '日本語', zh: '中文', ko: '한국어', ru: 'Русский', ar: 'العربية', fr: 'Français' };
+    const langLabels = { en: 'English', ja: '日本語', zh: '中文' };
 
     // 目标语言切换：从 DOM 的 data-phrases 读取多语话术（无需额外序列化）
     function updateLang(lang) {

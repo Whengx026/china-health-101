@@ -1,81 +1,1004 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const guides = (await getCollection('guides')).sort((a, b) => a.data.order - b.data.order);
+const cards = await getCollection('cards');
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
+
+const categoryLabels: Record<string, string> = {
+  urgent: 'Right now',
+  care: 'Finding care',
+  admin: 'Paperwork & language',
+  money: 'Payment & insurance',
+  followup: 'Medicine & follow-up',
+};
+
+// 17 条真实问题，按就医旅程三阶段组织。
+// 中文原文来自项目方的实地调研表；页面文案是面向外国用户的英文版。
+const problemStages = [
+  {
+    id: 'before',
+    num: '01',
+    title: 'Before you come',
+    subtitle: 'A case-by-case judgment',
+    problems: [
+      {
+        n: 1,
+        title: 'Should you get treated in China?',
+        desc: 'China is genuinely ahead on drug access, speed, cost and surgical volume — but mostly at top hospitals, and mostly for patients who can pay upfront. Whether the trip is worth it is a case-by-case judgment, not a marketing slogan.',
+        type: 'analysis',
+        verified: true,
+        detail: [
+          'Start with the drug gap. Sunvozertinib was approved in China in August 2023 and by the US FDA only in July 2025; American patients flew to Shanghai to buy it. Ivonescimab was approved in China in May 2024 and rejected by the FDA in November 2026. For a small group of patients, the place where a drug exists is the deciding factor. Approval status changes — check current approvals before you book.',
+          'Cost and speed are the strongest arguments. Reporting citing The Wall Street Journal puts cancer care in Shanghai at under half the US price; China.com.cn puts comparable surgery at one-third to one-tenth of Western cost. Cancer care moves from first diagnosis to surgery in one to two weeks, against a Canadian median wait of 30.7 weeks for treatment overall and a UK NHS target that roughly three in ten patients miss.',
+          'Volume and innovation matter too. A Chinese thoracic surgeon may perform 400 to 1,000-plus operations a year against about 100 for a comparable Western surgeon. The Shanghai protocol raised five-year survival in acute promyelocytic leukaemia from under 35% to over 90%; nasopharyngeal cancer survival is reported at 82.7% versus about 56% in US SEER data. China accounted for 24% of global clinical-trial registrations from January 2024 to June 2025.',
+          'The same evidence sets the limits. International departments charge five to ten times a normal outpatient fee; fewer than three in ten international insurers can settle directly in China; 65.8% of surveyed foreign patients in Shanghai reported communication problems; there is no standalone medical visa; and follow-up after you get home is often the weakest link. So the answer is case by case: come if you need a specific drug, a high-value operation or a shorter waiting list, can pay upfront and can arrange an interpreter or companion. Think twice if you need long-term multidisciplinary follow-up, rely on insurer direct billing, expect one-stop packaged care, or need an organ transplant. Come for a specific advantage, not for a general belief that China is cheap and fast.',
+        ],
+        detailZh: [
+          '先看药物时差。舒沃替尼 2023 年 8 月在中国获批，美国 FDA 到 2025 年 7 月才批准，美国患者因此飞到上海买药；依沃西单抗 2024 年 5 月在中国获批，2026 年 11 月被 FDA 拒批。对少数患者来说，药「在哪个国家能拿到」就是决定因素。审批状态会变，订票前先查当前获批情况。',
+          '费用和速度是最硬的理由。转述《华尔街日报》的报道称上海癌症治疗费用不到美国一半；中国网称同类手术约为欧美的 1/3 至 1/10。中国癌症从首诊到手术平均 1–2 周；加拿大整体治疗等待中位数 30.7 周；英国 NHS 的 62 天目标约三成患者达不到。',
+          '体量和创新也算优势。中国胸外科医生年手术量可达 400–1000 多例，国外同类约 100 例；「上海方案」把急性早幼粒细胞白血病 5 年生存率从不足 35% 提到 90% 以上；鼻咽癌 5 年生存率 82.7%，美国 SEER 数据约 56%；2024 年 1 月至 2025 年 6 月，中国临床试验注册数量占全球 24%。',
+          '同样的证据也划出了边界。国际部收费是普通门诊 5–10 倍；能在中国直付的国际保险不足三成；上海调查中 65.8% 外籍患者反映沟通困难；没有独立医疗签证；回国后的随访往往是最薄弱一环。所以答案要逐案判断：如果你需要一款特定药物、一项高值手术或更短的等待名单，能先垫付、也能自己安排翻译或陪同，值得来；如果需要长期多学科随访、依赖保险直付、指望一站式打包服务，或涉及器官移植，就要慎重。要为「一个具体优势」而来，不要为「中国又便宜又快」这种笼统印象而来。',
+        ],
+        highlight: [
+          { en: 'The Chinese advantage is real but conditional: find the one drug, operation or waiting list that actually favours you — then price the payment, language and follow-up gaps before you book.', zh: '中国的优势真实但有条件：先找到真正对你有利的那款药、那台手术或那条等待名单——再算清支付、语言和回国随访的缺口，然后才订票。' },
+          { en: 'Cheap treatment is not the same as cheap care: international-department fees can be 5–10× a normal outpatient visit, and most international insurers still cannot settle directly.', zh: '治疗便宜不等于就医便宜：国际部费用可达普通门诊的 5–10 倍，多数国际保险仍无法直接结算。' },
+        ],
+        sources: [
+          { label: 'Xinhua — sunvozertinib approved in China 2023-08, FDA 2025-07, US patients bought it in Shanghai', url: 'https://www.news.cn/health/20261109/0401d7c240c543dea4df8339249ba0c4/c.html' },
+          { label: 'Economic Observer via Sina — ivonescimab approved in China 2024-05, FDA rejection 2026-11', url: 'https://finance.sina.com.cn/stock/marketresearch/2026-11-16/doc-iniywsti1347840.shtml' },
+          { label: 'Pharmaceutical Geography via NetEase — sac-TMT first global approval in China 2024-11, US not yet approved', url: 'https://c.m.163.com/news/a/LAC1F4870534V0M1.html' },
+          { label: 'China.com.cn (2026) — one-third to one-tenth cost, 1-2 weeks to surgery, some therapies only approved in China', url: 'https://business.china.com.cn/2026-09/09/content_43488705.shtml' },
+          { label: 'China Economic News (2026) — bypass US 130k USD vs Shanghai 40k USD, CAR-T one-third of US price', url: 'https://www.cet.com.cn/cms/show-10540050.html' },
+          { label: 'HK China News — citing The Wall Street Journal, Shanghai cancer care under half US price; surgeon case volume', url: 'https://web.hkcna.hk/cn/content/s6ab4d9b2e4b07a4c7d4690cd.html' },
+          { label: 'Fraser Institute (2026) — Waiting Your Turn Canada, median 30.7 weeks from referral to treatment', url: 'https://www.fraserinstitute.org/studies/waiting-your-turn-wait-times-for-health-care-in-canada-2026' },
+          { label: 'Calgary Chinese News — Chinese summary of Fraser Institute 2026 report, specialty and provincial waits', url: 'https://kacheng.ca/zh-hans/news/canada-s-median-health-wait-hits-record-30-7-weeks' },
+          { label: 'UK News — citing The Guardian, NHS England 62-day cancer target met by 70.7% in September', url: 'https://entimes.net/?p=9870' },
+          { label: 'The Paper — global think tanks on UK cancer waiting and treatment delays', url: 'https://thepaper.cn/newsDetail_forward_32795389' },
+          { label: 'Shanghai international medical service study — 65.8% communication problems among foreign patients', url: 'https://hdpr.shdrc.org/EN/10.12458/HDPR.202412005' },
+          { label: 'Tencent News — innovative drugs in hospitals, 49% paid out of pocket', url: 'https://news.qq.com/rain/a/20261115A01ZLI00' },
+          { label: 'Quanzhou Evening News — NCPPCC member An Ting, comparable treatment one-third to one-half of Western cost', url: 'https://szb.qzwb.com/qzwb/pc/cons/202603/17/content_176563.html' },
+          { label: 'China Court Network — 2007 notice on organ transplantation for foreign residents, approval required', url: 'http://www.chinacourt.cn/article/detail/2007/07/id/255677.shtml' },
+          { label: 'Tencent News (2026) — citing The BMJ and WHO data, China accounted for 24% of global clinical-trial registrations, Jan 2024 to Jun 2025', url: 'https://news.qq.com/rain/a/20261028A07PXJ00' },
+        ],
+      },
+      {
+        n: 2,
+        title: 'Can you consult online before you travel?',
+        desc: 'A first-visit diagnosis with a prescription is banned — but "consultation" and "international remote consultation" are lawful routes that need no prior visit to China.',
+        type: 'fact',
+        verified: true,
+        detail: [
+          'The ban in Article 16 of the 2018 Internet Diagnosis and Treatment Rules covers "internet diagnosis and treatment" (prescriptions included), not "consultation" (advice only). A narrow Beijing paediatric first-visit pilot was authorised only for January to December 2026, so it is nearly over, and it does not help overseas patients looking for surgery or specialist care.',
+          'The real barrier is sign-up, and several hospitals state it outright: passport holders cannot register or book through the WeChat mini-programme — you must open a patient record at a service counter first. Guangzhou First People\'s Hospital lets permanent-residence-card holders register on WeChat, but sends passport holders to a designated window; only then does online booking work. Most platforms also need a +86 mobile number for SMS codes. English mini-programmes are uneven: only 6 of 74 hospitals in one verification survey had a genuinely English online consultation, and expats in Shanghai reported incomplete translations, misplaced buttons and long counter queues. There is always a fallback — a manual window or a phone line, some with 24-hour English service — and some hospitals accept overseas emails or foreign numbers, so ask the international department before giving up. Note that international-department registration can cost 5–10 times a normal outpatient fee, so ask the price before you book. This is a hurdle, not a wall.',
+          'Those exceptions are concrete — eight hospitals publish a route a patient abroad can actually use. For a written second opinion without a prior China visit, Peking University International Hospital runs a 60 to 90 minute video consultation with a medical interpreter and sends an English report within 7 to 10 working days; Fudan University Childrens Hospital publishes a bilingual overseas-appointment form with three dedicated emails. For English online clinics, Sun Yat-sen University Third Hospital offers text and video consultation with built-in Chinese-English translation and passport registration, Renji Hospital launched an English internet hospital in December 2025 with direct billing for 35 insurers, and West China Hospital provides an English Huayitong app with email sign-up and passport verification. For complex cases, Peking University Shenzhen Hospital and Shenzhen Peoples Hospital run remote MDT case management, while Beijing Tsinghua Changgung Hospital offers online follow-up and repeat prescriptions for already diagnosed patients.',
+          'Four limits still apply. Online prescriptions usually need a visit in the past 3 to 12 months; most platforms default to a Chinese ID-card path; registration and payment rely on a +86 number and a Chinese wallet; and drug delivery is limited to domestic addresses. Before you book anything, email the international department and ask three things: will you register a passport, will you take an overseas payment, and can you issue a report without a prior China visit?',
+        ],
+        detailZh: [
+          '2018 年规定第十六条禁的是「互联网诊疗」（含开处方），不是「咨询」（只给建议）。2026 年北京有一个很窄的儿科首诊试点，批复试点期仅 2026 年 1 至 12 月，现已接近结束，且对来找外科／专科的外国人基本无关。',
+          '真正的门槛是注册，而且多家医院明文写着：护照持有者不能通过微信小程序注册或预约，必须先到服务窗口建档。广州市第一人民医院允许永居证持有者在微信建档，但护照持有者首次须到指定窗口，之后线上预约才可用。多数平台还要 +86 手机号收验证码。英文小程序质量参差：一项 74 家医院的核验里只有 6 家有真正的英文线上问诊；上海外籍人士还反映翻译不全、按钮错位、窗口排长队。但总有兜底——人工窗口或电话热线，部分提供 24 小时英文服务；也有医院接受境外邮箱或外国手机号——放弃之前先直接问国际部。注意国际部挂号费通常是普通门诊的 5–10 倍，预约前先问价。这是门槛，不是死路。',
+          '这些例外是具体的——有 8 家医院公示了境外患者能实际使用的通道。无需来华史、要书面第二意见的，看北大国际医院（60–90 分钟视频配医学翻译，7–10 个工作日出英文报告）和复旦儿科（中英双语海外预约表，初诊／复诊／疑难三个邮箱）。要英文线上门诊的，看中山三院（图文／视频问诊，内置中英互译、支持护照建档）、仁济（2025 年 12 月上线英文版互联网医院，35 家国际保险直付）、华西（英文版华医通，邮箱注册＋护照实名）。复杂病情走远程多学科会诊：北大深圳医院、深圳市人民医院；清华长庚提供已确诊患者的在线复诊与续方。',
+          '四道门槛仍在：线上开方通常要求 3–12 个月内有就诊记录；多数平台默认走中国身份证路径；注册与支付依赖 +86 手机号和国内钱包；药品配送多限境内地址。订任何服务之前，先发邮件问国际部三件事：能否护照建档、能否收境外付款、没有中国就诊史能否出报告。',
+        ],
+        highlight: [
+          { en: 'Three legal routes are easy to confuse: online diagnosis (follow-up only, can prescribe), online consultation (advice only) and international remote consultation (a written report, no prescription).', zh: '三种合法路径容易混淆：在线诊疗（限复诊、可开方）、在线咨询（仅建议）、国际远程会诊（出书面报告、不开处方）。' },
+          { en: 'Remote MDT gives a second opinion, not an online first diagnosis — and a bilingual mini-program is often just appointments and report lookup, not consultation.', zh: '远程多学科会诊给的是第二诊疗意见，不是线上首诊；双语小程序往往只做预约和查报告，不含问诊。' },
+        ],
+        sources: [
+          { label: 'Internet Diagnosis and Treatment Rules (2018), Art. 16 — State Council Gazette', url: 'https://www.gov.cn/gongbao/content/2019/content_5358684.htm' },
+          { label: 'National Health Commission — 2026 Beijing first-visit pilot letter', url: 'https://www.nhc.gov.cn/yzygj/c100067/202601/d14857660f89487d8de1572a1b0b08f6.shtml' },
+          { label: 'WeChat internationalisation guide — why +86 numbers are required', url: 'https://developers.weixin.qq.com/miniprogram/dev/framework/Internationalization-Friendly' },
+          { label: 'Guahao / WeDoctor — ID-card-only registration', url: 'https://sogouwz.guahao.com/help/docx?id=11&parentId=5' },
+          { label: 'Guangdong No.2 People\'s Hospital — a 2023 channel for overseas Chinese (passport + linked foreign number), not a general foreign-patient route', url: 'https://www.qb.gd.gov.cn/qwdt/content/post_1120014.html' },
+          { label: 'Sun Yat-sen University First Hospital, Nansha — passport at the counter', url: 'https://nansha.fahsysu.org.cn/node/28961' },
+          { label: 'PKU International Hospital — international remote consultation, English report without a prior China visit', url: 'https://www.pkuih.edu.cn/en/care/telemedicine.html' },
+          { label: 'Sun Yat-sen University Third Hospital (2026) — bilingual online consultation, passport registration', url: 'https://www.zssy.com.cn/index.php/article/30689' },
+          { label: 'Wenhui Daily / Tencent News — Renji English internet hospital, 35 insurers direct billing', url: 'https://news.qq.com/rain/a/20251211A076K500' },
+          { label: 'Renji Hospital — international medical FAQ, email application', url: 'https://www.renji.com/en/article/list/14/08' },
+          { label: 'West China Hospital — English Huayitong app, email sign-up and passport verification', url: 'https://www.cd120.com/technology/91373.html' },
+          { label: 'West China Hospital — internet hospital launch notice', url: 'https://www.wchscu.cn/comprehensive/50976.html' },
+          { label: 'Shenzhen Health Commission — PKU Shenzhen Hospital internet-plus-MDT remote consultation', url: 'https://wjw.sz.gov.cn/wzx/content/post_12599855.html' },
+          { label: 'Fudan University Childrens Hospital — bilingual overseas appointment form, three emails', url: 'https://ch.shmu.edu.cn/English/news/info/id/808.shtml' },
+          { label: 'Beijing Tsinghua Changgung Hospital — online follow-up clinic guide', url: 'https://www.btch.edu.cn/jyfw/jyzn/90715.htm' },
+          { label: 'Shenzhen News (2026-01) — Shenzhen Peoples Hospital international medical department', url: 'https://www.sznews.com/news/content/2026-01/12/content_31901188.htm' },
+          { label: 'Shenzhen Peoples Hospital (2026-04) — pilot status, remote MDT, bilingual mini-program', url: 'https://www.szhospital.com/?fid=A00201&part=localfrm&pk=21919&tk=c77c38eb853288369eee0a9542e92745' },
+          { label: 'Shenzhen Health Commission (2026-04) — Guangdong first international-medical-service pilot list', url: 'https://wjw.sz.gov.cn/wzx/content/post_12718087.html' },
+          { label: 'Yangcheng Evening News (2026-11) — Greater Bay Area service trade fair, remote MDT', url: 'https://news.ycwb.com/ikimvjjtil/content_54358492.htm' },
+          { label: 'Southern Metropolis Daily / Oeeee (2020-03) — COVID-era video consultation for foreign residents, time-limited', url: 'https://www.oeeee.com/html/202003/26/907676.html' },
+{ label: 'Lincang First People\'s Hospital — passport holders barred from WeChat booking, counter only', url: 'http://new.lcrmyy.com/html/2011/jiuyixuzhi_0511/2252.html' },
+          { label: 'Shanghai Xuhui Dental Clinic — WeChat/kiosk do not accept passport registration', url: 'https://www.xuhui.gov.cn/gzfw-shdt/20200714/269668.html' },
+          { label: 'Guangzhou First People\'s Hospital — outpatient registration process', url: 'https://www.gzhosp.cn/col22' },
+          { label: 'Guangzhou First People\'s Hospital — bilingual guide for foreigners (passport: first visit at counter)', url: 'http://mp.weixin.qq.com/s?__biz=MzA4MjYyMzYzMA==&mid=2650026607&idx=1&sn=e7450acac031685009c7c2007f05baa8' },
+          { label: 'Peizhen Youdao — Shanghai expat feedback: patchy English apps, 5–10× fees', url: 'https://peizhenyoudao.com/article.php?id=814' },
+          { label: 'HKU Shenzhen Hospital — English booking guide for passport holders', url: 'https://www.hku-szh.org/xgdxszyy/jyzn/jyxz/mjzjyxz/content/post_1993833.html' },
+          { label: 'Shanghai CPPCC proposal — one-ID registration and a unified multilingual app proposed', url: 'https://view.inews.qq.com/k/20260203A03B5V00' },
+          { label: 'Taikang — foreigners in China: real-name registration with passport', url: 'http://www.xnnews.com.cn/ztbd/qtzt/bxfc/xwbd/202602/t20260212_4262519.shtml' },
+        ],
+      },
+      {
+        n: 3,
+        title: 'How to choose the right hospital',
+        desc: 'China grades its hospitals, and the strongest care is not in the private sector. Public grade III class A hospitals hold most of the leading specialists — start there and enter through their international department.',
+        type: 'fact',
+        verified: true,
+        detail: [
+          'The Chinese hospital system is the opposite of what many visitors expect. Private hospitals outnumber public ones — 26,481 versus 11,678 at the end of 2025 — yet public hospitals handled 3.93 billion outpatient visits against 740 million at private hospitals, about 84 percent of all hospital consultations. Leading specialists, national clinical key specialties and national medical centres are concentrated in public hospitals, not in the private sector.',
+          'Learn the grade before you book. Hospitals are graded level I, II and III, and level III is split further into class A, B and C; grade III class A, written 三级甲等 and shortened to 三甲, is the highest tier. Only 1,975 of 38,159 hospitals in China held that grade in 2025. The grade is awarded by health authorities under the Tertiary Hospital Accreditation Standard (2022 edition), which scores monitored data on clinical capability, quality, safety and performance — not comfort, decor or English signage.',
+          'For a foreign patient the practical route is a public 三甲 hospital, entered through its international medical department. The 2026 Guangdong International Medical Service Guide lists 25 pilot hospitals, all built on public tertiary hospitals with national key specialties, multidisciplinary team consultation and direct insurer billing; leading public 三甲 hospitals in Jiangsu and Shanghai have opened international departments in the same period. These are the units that register passports, arrange medical interpreters, staff multilingual teams and settle overseas insurance.',
+          'Keep the limits in view. International departments charge market rates, often five to ten times a standard outpatient fee, and those services are not covered by Chinese basic medical insurance. Private and international hospitals may be better for comfort, language and straightforward elective care, but their depth in complex or rare cases is not the same as a top public 三甲 hospital. If you are coming for one specific drug or one difficult operation, check the specialty reputation ranking for that department rather than only the overall hospital grade.',
+        ],
+        detailZh: [
+          '中国医疗体系和很多外国人的直觉相反：2025 年末民营医院 26481 家，远多于公立医院的 11678 家；但公立医院全年诊疗 39.3 亿人次，民营仅 7.4 亿，公立约占医院诊疗量的 84%。顶尖专家、国家临床重点专科和国家医学中心绝大多数集中在公立医院，不在私立。',
+          '订票前先搞懂评级。医院分一级、二级、三级，三级再分甲、乙、丙；「三级甲等」（简称三甲）是最高等级。2025 年全国 38159 家医院中只有 1975 家是三甲。等级由卫生健康行政部门按《三级医院评审标准（2022 年版）》评定，考核医疗服务能力、质量安全与绩效等客观监测数据，不是装修、服务态度或英文标识。',
+          '对外籍患者，实操路径是选公立三甲、走它的国际医疗部。2026 年《广东省国际医疗服务指引》公布的首批 25 家试点医院，依托的都是具备国家临床重点专科、可开展多学科会诊、能商保直付的公立三级医院；江苏、上海近期密集开设国际医疗部的也都是三甲公立医院。护照建档、医学翻译、多语种团队和境外保险直付，基本都设在这个部门。',
+          '也要看清边界。国际医疗部实行市场调节价，费用常达普通门诊的 5–10 倍，且不纳入中国基本医保。私立／国际医院在环境、语言和非疑难的择期项目上可能更省心，但复杂重症的诊疗深度不等于顶尖公立三甲。若冲着某款药或某台高难度手术而来，应查该科室的专科声誉排名，而不只看医院综合等级。',
+        ],
+        highlight: [
+          {
+            en: 'In China, private usually means more comfort, not more expertise. Leading specialists sit in public grade III class A hospitals — start your search there.',
+            zh: '在中国，「私立」通常意味着更舒适，不等于更强。顶尖专家集中在公立三级甲等医院，选院从三甲公立开始。',
+          },
+          {
+            en: '三甲 is a government accreditation of clinical capability and safety, not a service or language rating — ask separately whether the hospital has an international department that can register a passport and settle overseas insurance.',
+            zh: '「三甲」是政府对医疗能力与质量安全的评级，不是服务或语言评级——要另外确认该院有没有能护照建档、能结算境外保险的国际医疗部。',
+          },
+        ],
+        sources: [
+          { label: '国家卫生健康委《2025 年我国卫生健康事业发展统计公报》——公立 11678 家／民营 26481 家、诊疗 39.3 亿 vs 7.4 亿、三甲 1975 家', url: 'https://wjw.yangzhou.gov.cn/ztzl/wsjksygk/art/2026/art_a5addc28729e42a9a84d45fe0a53dd34.html' },
+          { label: '国家卫生健康委《三级医院评审标准（2022 年版）》及其实施细则解读', url: 'https://www.nhc.gov.cn/wjw/c100379/202212/1261618740414b758fae6fe3d7db3e63.shtml' },
+          { label: '国家卫生健康委《三级医院评审标准（2022 年版）》标准全文（PDF）', url: 'https://www.nhc.gov.cn/cms-search/downFiles/9eb64d7dc64e43e2aad039a264da8919.pdf' },
+          { label: '羊城晚报／新浪财经 2026-11-28《广东省国际医疗服务指引》——首批 25 家试点医院依托公立三级医院', url: 'https://finance.sina.com.cn/jjxw/2026-11-28/doc-inkaftxs5149925.shtml' },
+          { label: '看医界／搜狐 2026-11-28——江苏多家三甲公立医院国际医疗部密集开诊', url: 'https://www.sohu.com/a/1107708394_456062' },
+        ],
+      },
+      {
+        n: 4,
+        title: 'No standalone medical visa',
+        desc: 'China has no dedicated medical visa. Treatment normally goes under an S2 private-affairs visa — up to 180 days as granted, with no built-in support.',
+        type: 'fact',
+        verified: true,
+        detail: [
+          'S2 covers "other private affairs", including medical treatment. You must submit a hospital admission certificate or intended-admission certificate, not a tourism booking; companions need a family-relation proof and a companion certificate from the same hospital. Longer treatment uses S1. The 180 days is a ceiling, not a guarantee — the consulate decides.',
+          'This is why the written hospital paper matters before you fly (see the archived written-plan notes): the visa cannot be issued without it. Watch out for agencies calling the M visa a "medical visa" — official rules define M as business and trade; the correct route is S2.',
+        ],
+        detailZh: [
+          'S2 覆盖包括医疗事务在内的「其他私人事务」。须提交医院住院证明或拟收治证明，而不是旅游行程；陪护人员还需亲属关系证明和同一家医院的陪护证明。超过 180 天走 S1。180 天是上限非保证，由领馆审批。',
+          '这就是为什么出发前拿到医院正式文件如此重要（见附录中已移出的「书面方案」存档）——没有它签证办不下来。小心把 M 签证称为「医疗签证」的中介：官方规定 M 是商务贸易签证，正确路径是 S2。',
+        ],
+        sources: [
+          { label: 'Regulations on Entry and Exit Administration of Foreigners — official visa categories (MFA)', url: 'https://cs.mfa.gov.cn/bgzlx/flfg_149467/202607/t20260713_11980959.html' },
+          { label: 'Chinese Visa Application Service Center — official visa categories', url: 'https://www.visaforchina.cn/MES4_ZH/qianzhengyewu/jichuzhishi/changjianwenti/551660259849146396.html' },
+          { label: 'Chinese consulate — S2 medical affairs requires hospital certificate', url: 'https://johannesburg.china-consulate.gov.cn/lsfw/lszj/fhqz1/202312/t20231230_11215420.htm' },
+          { label: 'Chinese embassy — M visa requires a commercial invitation', url: 'https://bd.china-embassy.gov.cn/lsyw/zytz/202509/t20250912_11707756.htm' },
+          { label: 'China.com.cn (2026) — no dedicated medical visa, S2 up to 180 days', url: 'https://business.china.com.cn/2026-09/09/content_43488705.shtml' },
+          { label: 'People Daily platform — Korean medical visa requires insurance; China has no equivalent', url: 'https://www.hubpd.com/#/detail?contentId=864691128460050173' },
+          { label: 'OrientHealthLink — S2 / S1 / transit-without-visa boundaries', url: 'https://www.orienthealthlink.com/zh/blog/medical-visa-china-requirements-2025' },
+          { label: 'To China Care — example of the incorrect "M = medical visa" claim', url: 'https://tochinacare.com/zh-CN/faq' },
+        ],
+      },
+      {
+        n: 5,
+        title: 'Payment preparation is complicated',
+        desc: 'Short-term visitors usually pay out of pocket. Foreign cards now work in mobile pay, but fees, deposit limits and rare direct billing still catch people out.',
+        type: 'fact',
+        verified: true,
+        detail: [
+          'Short-term medical visitors generally pay out of pocket. This does not mean all foreigners are outside public insurance: long-term residents can enrol — employees through their employer, permanent-residence holders and foreign students under local rules.',
+          'Mobile pay limits were raised in 2024 (single transaction 1,000 → 5,000 USD; annual 10,000 → 50,000 USD) and foreign cards can now be linked to Alipay and WeChat Pay. The real frictions remain: a 3% cross-border service fee on transactions above 200 yuan, large hospital deposits that can exceed what your account allows, and almost no support for Apple/Google Pay with foreign cards.',
+          'Direct billing is still rare — under 30% of international insurers can settle directly in China — but a new cross-border platform (Bank of China "中银医 e 畅") launched in the Greater Bay Area in October 2026, linking 15 hospitals and 9 insurers. Direct billing never means full coverage: deductibles, co-pays and out-of-plan items are still yours to pay.',
+        ],
+        detailZh: [
+          '短期就医者一般自费。这不等于所有外国人都在医保之外——长期居民依法可参保：就业者由单位参保、永居持有者和外籍学生按当地规定参保。',
+          '移动支付限额 2024 年已提高（单笔 1000→5000 美元、年累计 1 万→5 万美元），外卡已可绑支付宝／微信。真实门槛转为：超 200 元收 3% 跨境费、大额住院押金可能超出账户可用额度、境外手机钱包基本无法受理。',
+          '直付仍少见——不足三成国际保险可境内直付——但 2026 年 10 月中银「中银医 e 畅」跨境平台在大湾区上线，连接 15 家医院和 9 家保险机构。直付绝不等于全赔。',
+        ],
+        highlight: [
+          { en: 'Fee trap: transactions above 200 yuan carry a 3% cross-border fee — a 1,000-yuan deposit adds 30 yuan.', zh: '费用陷阱：单笔超过 200 元收 3% 跨境费——1000 元押金多付 30 元。' },
+          { en: 'Direct billing is not full coverage: deductibles, co-pays and out-of-plan items are still billed to you.', zh: '直付不等于全赔：免赔额、自付比例和不在保障内的项目仍由你承担。' },
+        ],
+        sources: [
+          { label: 'Gov.cn — foreign employees may enrol in public insurance (2011 rules)', url: 'https://www.gov.cn/zhengce/2022-08/31/content_5711299.htm' },
+          { label: 'Wuhan financial office — resident foreigners and commercial insurance', url: 'https://jrj.wuhan.gov.cn/ztzl_57/xyrd/bxy/202507/t20250708_2616997.shtml' },
+          { label: 'China.com.cn (2026) — under 30% direct billing, 1,000+ cases in Qianhai', url: 'https://business.china.com.cn/2026-09/09/content_43488705.shtml' },
+          { label: 'China Business Journal — payment limits raised 1,000 → 5,000 USD', url: 'http://www.cb.com.cn/index/show/jj/cv/cv135411752065' },
+          { label: 'China Economic News — 3% fee, foreign-card acceptance, keep cash as backup', url: 'https://www.cet.com.cn/cms/show-10565509.html' },
+          { label: 'MedicCN — hospital deposits, payment methods, direct-billing gaps', url: 'https://www.mediccn.com/zh/guides/paying-for-treatment-in-china' },
+          { label: 'Xinhua — Bank of China cross-border medical payment platform launched', url: 'https://h.xinhuaxmt.com/vh512/share/13331675' },
+          { label: 'CNR — platform links 15 hospitals and 9 insurers (Oct 2026)', url: 'https://www.cnr.cn/gd/xgyxgd/20261015/t20261015_527843068.shtml' },
+        ],
+        href: '/guides/pay/',
+      },
+      {
+        n: 6,
+        title: 'Itinerary and accommodation uncertain',
+        desc: 'Treatment length is hard to predict — your return date is set at follow-up, not when you book. Flights, lodging, timing and companions all have to stay flexible.',
+        type: 'fact',
+        verified: true,
+        detail: [
+          'Do not let your return ticket decide your discharge date. The CDC Yellow Book (2026) advises no flying for 10 days after chest or abdominal surgery, and 7–10 days after facial procedures — cabin pressure is equivalent to 6,000–8,000 ft. The date is earned at follow-up, not booked in advance.',
+          'Book a changeable flight and refundable lodging near the hospital — 10–20 minutes\' drive for intensive treatment, closer for transplants. Book a few nights first, then extend once the schedule is clear; look for step-free access and a safe bathroom, not proximity to sights. Bring a companion if you can — not mandatory, but recovery is harder alone. A 180-day S2 visa may also need extending if treatment runs long (see problem 4).',
+        ],
+        detailZh: [
+          '别让回程机票替医生决定出院日期。CDC《黄皮书》2026 版建议胸/腹部术后 10 天内不飞行，面部手术后 7–10 天——机舱压力相当于海拔 6000–8000 英尺。日期是复诊时定的，不是订票时定的。',
+          '订可改签机票和医院附近可退款住宿——强化治疗选 10–20 分钟车程内，移植要更近。先订几晚，日程明确后再延长；看无障碍和浴室安全，而不是离景点近。能带陪同就带——不是必须，但独自康复更难。疗程超期时 180 天的 S2 签证也要延期（见编号 4）。',
+        ],
+        highlight: [
+          { en: 'Book a flexible return ticket — CDC says no flying for 10 days after chest or abdominal surgery.', zh: '订可改签的回程机票——CDC 建议胸/腹部术后 10 天内不飞行。' },
+        ],
+        sources: [
+          { label: 'CDC Yellow Book 2026 — Medical Tourism (official)', url: 'https://www.cdc.gov/yellow-book/hcp/health-care-abroad/medical-tourism.html' },
+          { label: 'CDC Yellow Book 2026 — archived copy with key data summary', url: 'https://news.gmj.ge/?p=64493' },
+          { label: 'Flying after surgery abroad — CDC waiting periods and clot risk', url: 'https://medilist.net/blog/flying-after-surgery-abroad-blood-clots' },
+          { label: 'Medical Tourism China — 12-week planning timeline, flexible booking', url: 'https://www.medicaltourismchina.health/zh/guides/patient-journey-guides/medical-travel-to-china-a-12-week-planning-timeline' },
+          { label: 'CancerFax — travel and accommodation for cancer treatment in China', url: 'https://cancerfax.com/zh/guides/travel-and-accommodation-for-cancer-treatment-in-china' },
+          { label: 'SinoCareHub — do not compress treatment into fixed days', url: 'https://www.sinocarehub.com/zh-CN/resources/medical-treatment-china-step-by-step' },
+          { label: 'OrientHealthLink — what treatment in China is actually like (companions, timing)', url: 'https://www.orienthealthlink.com/zh/blog/what-its-actually-like-medical-treatment-china' },
+        ],
+        href: '/guides/prepare/',
+      },
+    ],
+  },
+  {
+    id: 'during',
+    num: '02',
+    title: 'Getting care in China',
+    subtitle: 'The moment you land in an unfamiliar system',
+    problems: [
+      {
+        n: 7,
+        title: 'Airport-to-hall navigation',
+        desc: 'Airport to hospital, the right building and department, the registration and payment kiosks — the layout is the hard part, not a total lack of English.',
+        type: 'fact',
+        verified: true,
+        detail: [
+          'The hard part is not a lack of English — most big hospitals have English pages and bilingual signs (our verification of 74 hospitals found English pages at the great majority). It is the layout: registration, blood tests, imaging and payment sit in different buildings, and even local patients get lost. One visit can mean 10,000 steps, which is a real burden if you are recovering from surgery or elderly.',
+          'From the airport, use the metro (most hospitals are within 500 m of a station) or the English Didi app, which accepts foreign cards and shows your destination to the driver in Chinese. Have the hospital name written in Chinese: most taxi drivers speak little English, and foreign payment apps such as Uber or Google Pay do not work here. After 23:00 the airport shuttle stops and rides get harder to find; airport pickups may add 50–100%.',
+        ],
+        detailZh: [
+          '难点不是没有英文——大医院普遍有英文页面和双语标识（项目方核实 74 家中绝大多数有英文版）。难的是动线：挂号、抽血、影像、缴费分散在不同楼，连本地人都走错。一趟下来可走一万步，对术后恢复期或老年患者是实实在在的负担。',
+          '从机场进城，用地铁（多数医院 500 米内有站）或滴滴英文版（可刷外卡、目的地自动显示给司机看中文）。把医院名写成中文带上：多数司机不太说英语，Uber / Google Pay 等外国支付 App 在这里用不了。23:00 后机场大巴停运、打车变难，接机可能加价 50–100%。',
+        ],
+        highlight: [
+          { en: 'Have the hospital name written in Chinese — most taxi drivers speak little English, and foreign payment apps like Uber or Google Pay do not work here.', zh: '把医院名写成中文带上——多数出租车司机不太说英语，Uber / Google Pay 等外国支付 App 在这里用不了。' },
+        ],
+        sources: [
+          { label: 'Hospital wayfinding — how foreign patients avoid wasted trips (even locals get lost)', url: 'https://cmtf.net/en/newsview/8031' },
+          { label: 'Peking University Shougang Hospital — bilingual guide for foreign patients', url: 'https://www.sgyy.com.cn/article/6a0316309d550cfa9d828dc14bfb0f11c7fcbade142a352a8e651262e9ebcb48' },
+          { label: 'ChinaVisaEntry — registration, payment, tests and pharmacy for foreigners', url: 'https://chinavisaentry.com/zh/articles/hospital-foreigners' },
+          { label: 'SinoCareLink — getting around Chinese cities for medical tourists', url: 'https://sinocarelink.org/blogs/blog/getting-around-chinese-cities-medical-tourists' },
+          { label: 'ChinaMedAccess — airport pickup and ground transportation', url: 'https://chinamedaccess.com/?p=2545' },
+          { label: 'NetEase — bilingual signs at the Cancer Hospital Langfang campus', url: 'https://www.163.com/dy/article/LAAVK9U80556124I_pdya11y.html' },
+        ],
+        href: '/guides/where-to-go/',
+      },
+      {
+        n: 8,
+        title: 'Language — the hard part is medical terminology',
+        desc: 'An English website or an English-speaking coordinator is not a medical interpreter. Machine translation and family members both fail at high-stakes moments — insist on a qualified interpreter for consent, surgery and diagnosis.',
+        type: 'fact',
+        verified: true,
+        detail: [
+          'An English website or an English-speaking coordinator is not a medical interpreter. A 2025 BMJ study of real discharge instructions found machine translation left at least one error in 56% of Chinese instruction sets with Google Translate (24% with GPT-4) — and a Guangzhou survey of 28 hospitals found only 1 had a trained medical interpreter. Over 68% of foreign patients bring their own interpreter, usually not a professional.',
+          'A qualified interpreter is essential for diagnosis, consent, anaesthesia, high-risk medication, discharge and emergencies. A hospital once let a patient son translate consent and quietly omit the death risk — the patient filed a formal complaint. Ask who interprets, in which language, at what hours, and use the teach-back method: have the doctor and interpreter explain the next step in your own words. This is not a contradiction of problem 7: bilingual signs exist, but qualified clinical interpreters do not.',
+        ],
+        detailZh: [
+          '英文网站或会英语的协调员都不等于医学口译。2025 年 BMJ 对真实出院指导的研究发现，谷歌翻译在 56% 的中文整组指导里至少留下一处错误（GPT-4 为 24%）；广州对 28 所医院的调查发现仅 1 所有受训医学口译。超 68% 外籍患者自带译员，通常并非专业人士。',
+          '诊断、知情同意、麻醉、高风险用药、出院和急症必须用合格口译。曾有医院让患者儿子翻译知情同意、悄悄略去死亡风险，患者正式投诉。要问清谁口译、哪种语言、什么时段，并用「复述确认」。这与编号 7 不矛盾：双语标识存在，但合格临床口译稀缺。',
+        ],
+        highlight: [
+          { en: 'For consent, surgery, anaesthesia or a new diagnosis, ask for a qualified medical interpreter — not a family member and not a translation app.', zh: '涉及知情同意、手术、麻醉或新诊断，一定要合格医学口译——不要靠家属，也不要靠翻译 App。' },
+        ],
+        sources: [
+          { label: 'BMJ Quality & Safety 2025 — machine translation accuracy and safety study', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12252260/' },
+          { label: 'Full study — "anti-tank missile" and suppository-to-pill mistranslation cases', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8606479/pdf/11606_2021_Article_6666.pdf' },
+          { label: 'People Daily — why machine translation mistranslates medical terms', url: 'https://www.peopleapp.com/rmharticle/30020567913' },
+          { label: 'Guangzhou empirical survey of medical interpreting in 28 hospitals', url: 'http://mp.weixin.qq.com/s?__biz=Mzg5MDQzOTc5MQ==&mid=2247500606&idx=1&sn=2263c3b3fe1a5b09a5515ad27cb85695' },
+          { label: 'CN-Healthcare — family interpreting and the omitted death-risk case', url: 'https://www.cn-healthcare.com/articlewm/20260612/content-1673538.html' },
+          { label: 'Medical Tourism China — four language roles, six high-stakes scenarios', url: 'https://www.medicaltourismchina.health/zh/guides/hospital-guides/language-support-and-english-medical-records-at-chinese-hospitals' },
+          { label: 'CNR — the shortage and lack of certification in medical interpreting', url: 'https://www.cnr.cn/2014jkpd/jkgdxw/20201217/t20201217_525365585.shtml' },
+        ],
+        href: '/guides/language/',
+      },
+      {
+        n: 9,
+        title: 'Tests, fees and bills',
+        desc: 'Chinese hospitals are required to itemise charges — the real problem is a Chinese-only list, six different "total" figures, and English breakdowns that are not automatic.',
+        type: 'fact',
+        verified: true,
+        detail: [
+          'Chinese hospitals are legally required to itemise charges: the national health commission requires price disclosure, fee lists and a complaint line, and local rules go further with a daily itemised list, a signed final list at discharge, and prior written consent for out-of-pocket drugs or consumables. The problem is not secrecy — it is that the itemised list is in Chinese, and one stay can produce six different "total" figures: estimate, deposit, daily list, settlement, official receipt and refund. None can substitute for another.',
+          'English itemised bills are not automatic: some hospitals give bilingual itemised bills, others only a Chinese total invoice — ask the finance office in writing before you pay. Keep the Chinese item names and codes and add English in a separate column; never overwrite the original, or neither the hospital nor your insurer can verify it. One billing unit may mean one visit, one day, one hour, one body part, one specimen, one imaging set, one dose, one bottle or one box — the same number means completely different care. Short-term patients usually pay out of pocket; international-package prices often exclude imaging, ICU, specialty drugs, imported consumables and outside pathology, and the deposit is only an estimate settled at discharge. Check the invoice header and refund account name too: pay with a personal card but ask for a company header, and many finance offices cannot change it; a refund cannot go to a different name. Direct billing is covered in problem 5.',
+        ],
+        detailZh: [
+          '中国医院依法必须逐项列明费用——卫健委要求价格公示、提供费用清单和投诉电话，地方还强制「一日清单」、出院签字确认、医保目录外药品耗材须事先书面同意（签自费知情同意书）。问题不是暗箱，而是清单是中文的，且一次住院会出现六种「总费用」（估算、押金、每日清单、结算、正式票据、退费），不能互相替代。',
+          '英文分项账单不是自动有的——有的医院给中英对照分项，有的只给中文总票，缴费前必须书面问财务。保留中文项目名和编码，在另一列加英文解释，不能覆盖原文，否则医院和保险方都失去核对依据。「一个单位」可能指一次、一天、一小时、一个部位、一份标本、一组影像、一剂、一瓶或一盒，同样数量代表完全不同的医疗活动。短期患者通常自费；国际部套餐常不含影像、ICU、特效药、进口耗材和外送病理，押金只是按预估天数收的估算，结账多退少补。个人卡付款却要公司抬头，许多财务改不了；退款账户名须与缴费人一致。直付结算见编号 5。',
+        ],
+        highlight: [
+          { en: 'English itemised bills are not automatic — ask the finance office in writing before you pay, and keep the Chinese original alongside any translation.', zh: '英文分项账单不是自动有的——缴费前书面问财务，译文旁边务必保留中文原件。' },
+          { en: 'A deposit is not the final bill. Ask in writing what the package excludes — imaging, ICU, specialty drugs and imported consumables are often extra.', zh: '押金不是最终账单。书面问清套餐不含什么——影像、ICU、特效药和进口耗材常常另计。' },
+        ],
+        sources: [
+          { label: 'National Health Commission — price behaviour rules for medical institutions (price disclosure, fee lists, complaint line)', url: 'https://www.nhc.gov.cn/caiwusi/c100043/202001/9a04a37485214153ba8761abadf17726.shtml' },
+          { label: 'Ministry of Finance — nationwide reform of electronic medical fee receipts', url: 'https://www.mof.gov.cn/gkml/caizhengwengao/wg201901/wg201908/201912/t20191230_3452059.htm' },
+          { label: 'Xiamen market regulator — price disclosure rules (outpatient lists, daily and summary inpatient lists)', url: 'https://scjg.xm.gov.cn/xxgk/zfxxgk/zfxxgkml/19/202310/t20231020_2793430.htm' },
+          { label: 'Jining government — fee service rules (daily list, signed discharge list, price enquiries)', url: 'https://www.jining.gov.cn/art/2026/4/23/art_100607_2931453.html' },
+          { label: 'Medical Tourism China — understanding hospital bills in China, from deposit to final receipt', url: 'https://www.medicaltourismchina.health/zh/guides/cost-insurance-guides/understanding-hospital-bills-in-china' },
+          { label: 'Lexaid — international departments: registration, payment and English invoices', url: 'https://www.lexaidmed.com/en/guides/hospital-international-department?hl=zh' },
+          { label: 'MedTour China — cost guide for foreigners in Chinese hospitals', url: 'https://omuat.com/zh/cost-guide' },
+        ],
+        href: '/guides/pay/',
+      },
+      {
+        n: 10,
+        title: 'The companion-care gap',
+        desc: 'Family usually handles daily care in Chinese hospitals — medical nursing is the hospital duty, but a personal companion is not. Foreign patients lack that default helper; private carers need checking, and a 2026 standard covers agencies, not individuals.',
+        type: 'fact',
+        verified: true,
+        detail: [
+          'In China, family members usually handle daily care and errands for patients — not because hospitals may hand off nursing, but because nurse staffing is tight. Whether someone may stay overnight depends on a doctor order, and ICUs generally allow none. Medical nursing, scheduled rounds and safety remain the hospital duty; a personal companion is not. Courts have stated that companionship and supervision are not the legal duty of medical institutions — when a hospital pays a carer for an unaccompanied patient, it acts as negotiorum gestio and may recover the cost. But hospitals cannot use the presence of family to escape their nursing and safety duties: in one case a patient fell despite a signed 24-hour companion notice, and the hospital was still held liable.',
+          'With no family in China, foreign patients lose that default helper and hit language, paperwork and payment barriers at once. Since 2025, no-companion-care pilots have spread in major hospitals — Shanghai Zhongshan and Renji extended them to most wards, and three Beijing Dongcheng pilots served over 200 patients with 96% satisfaction — but they are voluntary. If you hire a carer privately, check credentials, health records, training and insurance: hospitals warn that outside carers often lack screening, training and insurance, and disclaim liability for falls, bed exits or catheter problems. Since 2026-11-01, the national companion-service standard GB/T 47801—2026 covers institutions, not individual bookings, and companions may not interpret results or give medical advice — so a companion is not a qualified medical interpreter (see problem 8).',
+        ],
+        detailZh: [
+          '在中国，家属通常承担患者的日常照护和跑腿——不是医院可以把护理甩出去，而是护士人力紧张。能否陪住看医嘱，ICU 一般不允许。医学护理、分级巡视和安全保障仍是医院的义务，贴身陪护不是。法院明确：陪护、监管并非医疗机构的法定职责，医院为无人陪护者垫付护工费构成无因管理，可向受益人追偿。但医院不能用「已有家属陪护」推卸护理和安全责任——曾有患者签了 24 小时陪护告知书后摔倒，法院仍判医院担责。',
+          '家属不在华的外籍患者失去这个默认照护者，同时撞上语言、手续和支付三重障碍。2025 年起「免陪照护」试点在大医院铺开：上海中山、仁济已扩到大部分病区，北京东城 3 家试点服务 200 余人、满意度 96%+，但仍需自愿选择。自行雇护工要查资质、健康证明、培训和保险——医院公告明确外聘散户资质未经审核、无统一培训、健康不明，跌倒/坠床/导管滑脱不担连带责任。2026-11-01 起陪诊国标 GB/T 47801—2026 只规范机构、不覆盖个人私单，陪诊员不得判读结果或提供医疗建议——所以陪诊师不等于合格医学口译（见编号 8）。',
+        ],
+        highlight: [
+          { en: 'Medical nursing is the hospital duty; a personal companion is not. Check any carer\'s credentials, training and insurance before you agree.', zh: '医学护理是医院的义务，贴身陪护不是。同意任何护工前，先查资质、培训和保险。' },
+          { en: 'Since 2026-11-01, use a registered agency for companion services — private individual bookings sit outside the national standard, and companions may not give medical advice.', zh: '2026-11-01 起陪诊要走正规机构——个人私单不在国标范围内，陪诊员不得提供医疗建议。' },
+        ],
+        sources: [
+          { label: 'Beijing Dongcheng health commission reply — stay-over orders, no forced carer hire', url: 'https://www.bjdch.gov.cn/zwgk/jgdh/qzfzcbmdh/qwsjkw/jytabl/202611/t20261124_4956249.html' },
+          { label: 'NHC — further strengthening nursing in medical institutions (companion passes, carer management)', url: 'https://www.nhc.gov.cn/wjw/c100175/202009/f808fa44796745cea65d5f7284f0bc18.shtml' },
+          { label: 'Min Sheng Bao — companionship is not a hospital legal duty, negotiorum gestio case', url: 'http://msb.sxrdnews.cn/msb/20260709/html/content_20260709004004.htm' },
+          { label: 'Yi Fa Hui — 24-hour companion notice signed, hospital still liable for fall', url: 'https://news.qq.com/rain/a/20260828A03NU100' },
+          { label: 'Xinhua — three-ministry no-companion-care pilot scheme', url: 'https://www.chaozhoudaily.com/szb/content/202505/28/c19088.html' },
+          { label: 'Renji Hospital / Jiefang Daily — no-companion does not mean no-care, voluntary', url: 'https://www.renji.com/article/detail/a790bfa84c794d86bccdc5f0e6a147fa' },
+          { label: 'Legal Daily — companion-service national standard GB/T 47801—2026', url: 'https://www.chinanews.com/fz/2026/11-24/10736968.shtml' },
+          { label: 'Maanshan Shiye Hospital — official warning on outside carers', url: 'https://sqyyy.umcare.cn/c/2026-09-04/754912.shtml' },
+          { label: 'Jiuquan health commission — untrained, unvaccinated, uninsured carers', url: 'https://www.jiuquan.gov.cn/jiuquan/c100061/202610/7d8406fb49074f8caa1353e1153b2d88.shtml' },
+          { label: 'Beijing health commission — international medical service reform plan', url: 'https://wjw.beijing.gov.cn/zwgk_20040/ylws/202103/t20210311_2305128.html' },
+          { label: 'Shanghai International Medical Service Standard — companion access, bilingual discharge summary', url: 'https://dbba.sacinfo.org.cn/portal/download/325c03a8e396aa1ed30b01c1b4e6540adf5dc06720a2f49df85d26ff0488af94' },
+          { label: 'Tencent News — international companion interpreter case, payment barriers for overseas numbers', url: 'https://news.qq.com/rain/a/20261113A0CGK000' },
+        ],
+      },
+      {
+        n: 11,
+        title: 'Dietary and religious needs',
+        desc: 'Hospital food is Chinese food; halal, vegetarian and medical diets often stay as a note on a form rather than a checked meal. Ask at admission, get it written in your chart, and check the tray.',
+        type: 'fact',
+        verified: true,
+        detail: [
+          'Hospital food is Chinese food, and "halal", "vegetarian" or "low-salt" often means a note on a form rather than a verified meal. It is not that nobody tried: hospitals have rules, but the chain from diet order to kitchen to tray keeps breaking — one 500-patient study found only 42.7% got the diet their order required. Big hospitals may offer halal or vegetarian options, but coverage is uneven: Shanghai rules require municipal hospitals to provide halal meals for minority patients, yet a 2013 proposal found none of 20-plus Nanjing tertiary hospitals did. Older data aside, the pattern is structural — a treatment order, a ticketing system, a kitchen and family-delivered food all run in parallel, and the hand-offs fail.',
+          'Ask at admission, have the answer written in your chart, and check the tray — a 2026 national standard now requires diet orders to reach the kitchen, but it is new. The gap is also cultural: a "soft noodle" order means easy-to-swallow noodles in Chinese medicine, but flatbread in another food culture, so ask to see a picture of the actual meal. Also ask about drug ingredients: some medicines and even soy sauce contain alcohol or pork-derived components, and hospital rules usually cover kitchen meals only, not capsules or excipients. Conversely, Chinese patients often keep far too many "forbidden foods" — in one tumour survey over 90% reported dietary taboos, avoiding eight foods on average, which can harm nutrition rather than help it.',
+        ],
+        detailZh: [
+          '医院餐以中餐为主，"清真""素食""低盐"常常只是表格上的一行字，而不是核对过的那一餐。不是没人管——医院有制度，但从饮食医嘱到厨房到送到床头这条链总在断：一项 500 人研究发现只有 42.7% 吃到了医嘱要求的饮食。大医院可能有清真或素食选项，但覆盖很不均衡：上海规定市级医院应为清真饮食的少数民族病人提供清真伙食，但 2013 年一份政协提案点名南京 20 多家三甲医院「没有一家提供清真饭菜」。数据虽旧，断点却是结构性的——医嘱、订餐系统、食堂和家属送餐几条线并行，交接处最容易掉链子。',
+          '入院时就要问、写进病历、并核对送来的餐——2026 年国标要求医嘱必须传到厨房，但太新了。文化这层更深：医嘱里的「软烂面条」在中国指易消化的软面，在另一些饮食文化里却是硬馕饼，所以要求看实拍图确认。药的成分也要问：有些药、甚至酱油含酒精或猪源成分，而医院制度大多只管食堂供餐，不延伸到胶囊壳和辅料。反方向也有问题——中国患者常常「忌口」过多，一项肿瘤调查中超过 90% 的人忌口、平均忌 8 种，反而损害营养。',
+        ],
+        highlight: [
+          { en: 'Say "halal / vegetarian / no pork / no alcohol" at admission and ask to have it written in your chart — a spoken request often never reaches the kitchen.', zh: '入院时就把「清真/素食/不吃猪肉/不含酒精」说清楚，并要求写进病历——口头请求常常传不到厨房。' },
+          { en: '"Soft noodles" can mean soft and easy to swallow in Chinese medicine orders, but flatbread in another food culture — ask to see a picture of the actual meal.', zh: '医嘱里的「软烂面条」在中国指易消化的软面，在另一些饮食文化里却是硬馕饼——要求看实拍图确认。' },
+        ],
+        sources: [
+          { label: 'Shanghai ethnic affairs commission — guide to halal food rules, municipal hospitals should provide halal meals', url: 'https://mzzj.sh.gov.cn/qzsptlwd/20090227/0007-25380.html' },
+          { label: 'Gov.cn — Henan halal food measures, article 13 (dedicated utensils, minority supervision)', url: 'https://www.gov.cn/zhengce/1997-10/18/content_5714613.htm' },
+          { label: 'Sina Finance / People Daily — two 2026 hospital diet group standards', url: 'https://finance.sina.com.cn/roll/2026-12-01/doc-inkarhhi2923107.shtml' },
+          { label: '2026 therapeutic diet consensus — low-salt card on bed, ordinary soft food delivered', url: 'https://simate-health.com/new_118.html' },
+          { label: 'Jiangsu CPPCC proposal — none of 20-plus Nanjing tertiary hospitals offered halal meals (2013)', url: 'http://jszx.gov.cn/wylz/zxta/2013ta/202205/t20220525_58003.html' },
+          { label: 'Zhejiang University First Hospital — 380-case therapeutic diet concordance study', url: 'https://search.napstic.cn/literature/conference/0720130300029623' },
+          { label: 'Zhengzhou No.6 People Hospital — 500-case study, overall diet concordance 42.7%', url: 'https://search.napstic.cn/literature/periodical/010zgyyzn201316116' },
+          { label: 'Peking Union Medical College Hospital — ward 53 compliance study, 75.3% ate ordered diet', url: 'https://inds.cnki.net/kcms/detail?v=SA0Ov3TZBFErVf0k%2bZy7va58YIIhps4mnNmY/lTrecGXMCeJpbpYjAyXNyBlcyNdk6c85c1P7%2bnFhe7wZeK1Zu5E03WJP9WXsm5Mmbf7egI=' },
+          { label: 'Journal of Nursing — 95% had low-salt order, only 12.64% got gram-level guidance', url: 'https://www.hlxzz.com.cn/hlxzz/article/html/20191709?st=search' },
+          { label: 'Changsha Third Hospital — Afghan patient, "soft noodle" cultural clash case', url: 'https://www.cssd3yy.cn/jlpt_yhhd/010029600008153.html' },
+          { label: 'Hong Kong Hospital Authority — Ramadan medication adjustment, ingredient screening', url: 'https://www.ha.org.hk/haho/ho/pad/282597_TC.pdf' },
+          { label: 'Fudan Cancer Center — multicultural nursing study, diet satisfaction only 53%', url: 'https://www.fudahospital.com/uploadfolder/pdf/2013_2018_thesis/2016-13_%E5%AE%9E%E6%96%BD%E5%A4%9A%E5%85%83%E6%96%87%E5%8C%96%E6%8A%A4%E7%90%86%E6%8F%90%E9%AB%98%E5%A4%96%E7%B1%8D%E8%82%BF%E7%98%A4%E6%82%A3%E8%80%85%E6%8A%A4%E7%90%86%E6%9C%8D%E5%8A%A1%E6%BB%A1%E6%84%8F%E7%8E%87.pdf' },
+        ],
+      },
+      {
+        n: 12,
+        title: 'Cultural expectation gaps',
+        desc: 'Short consultations, shared wards, family presence and fixed visiting hours are real — but not all of them are just "expectation gaps": some are resource limits and service shortfalls.',
+        type: 'analysis',
+        verified: true,
+        detail: [
+          'All four observations are real, but calling them all "expectation gaps, not medical failure" is too simple. Consultation length: a national WHO-method study found an average of 382 seconds (about 6.4 minutes), an oncology follow-up study of 620 patients averaged 4.85 minutes, and a senior specialist at a top hospital may see 40 to 110 patients in one morning — so "two or three minutes" is a real distribution in high-volume expert clinics, not a national average. Much of the shock is about what counts as care: foreign patients read time as attention, while Chinese patients judge whether the imaging was read correctly and the next step is clear. Tests are often completed before the specialist visit, so the short conversation is the visible end of a longer process. An Israeli gastroenterologist working in Guangzhou saw up to 110 patients a day versus 15 at home, and said Chinese patients "get to the point".',
+          'But two of the four are not expectation gaps at all. Shared wards are a measurable resource constraint: single rooms are about 12% of stock, one city price catalogue caps single and suite rooms at 10% of total beds, and tertiary hospital bed occupancy was 89.6% in 2024 — this is crowding and infection/privacy risk, not a different taste. Family involvement is a staffing model with a hard edge: for a foreign patient with no family in China it becomes a service gap (see problem 10). Fixed visiting hours are real but vary hugely — one hospital offers a 24-hour companion pass with set visiting windows, another allows visits only after two weeks. Add a third category that is neither culture nor clinical quality: international-service shortfalls. A Shanghai study of foreign patients found 65.8% troubled by communication, 45.7% by cumbersome procedures, 51.4% by insufficient pre-visit advice and 42.9% critical of companion services. Practical answer: use an international or VIP clinic where a half-day is capped at 8 to 12 patients, bring a one-minute problem list, and ask for risks in writing (see problems 5, 8 and 10).',
+        ],
+        detailZh: [
+          '四个现象都属实，但把它们全归为「预期差、不是医疗失败」太简单。问诊时长：全国 WHO 方法研究平均 382 秒（约 6.4 分钟），620 例肿瘤随访平均 4.85 分钟，而大三甲专家一个上午可能看 40 到 110 人——所以「两三分钟」是专家门诊高峰时段的真实分布，不是全国均值。冲击主要来自「什么算关怀」：外籍患者把时长当成投入程度，中国患者看的是片子读得对不对、下一步清不清楚。检查常在见专家之前已做完，短问诊只是长流程末端。一位在广州执业的以色列消化科专家一天最多看 110 人（在以色列最多 15 人），他说中国患者「能抓重点」。',
+          '但四项里有两项根本不是预期差。共享病房是可测量的资源约束：单人间仅约 12%，某市价格目录把单人间和套间限制在总床位 10% 以内，2024 年三级医院病床使用率 89.6%——这是拥挤与感染/隐私风险，不是口味不同。家属高度参与是一种人力分工，且有硬边界：外籍患者家属不在华时，它直接变成服务缺口（见编号 10）。固定探视时间确实存在但差异极大——有医院给 24 小时陪护证加限时探视，也有医院要求入院两周后才能探视。还要加第三类，既不是文化也不是医疗质量：国际服务能力短板。上海一项外籍患者研究显示 65.8% 受沟通困扰、45.7% 认为流程烦琐、51.4% 认为诊前咨询不足、42.9% 对陪诊有意见。实操答案：挂国际部或特需门诊（半天限 8 至 12 人），带一份 1 分钟问题清单，重要风险要求书面确认（见编号 5、8、10）。',
+        ],
+        highlight: [
+          { en: 'Not every gap is cultural: shared wards (single rooms about 12%, bed occupancy 89.6%) are a measurable resource limit. Book an international or VIP clinic if you need time and privacy.', zh: '不是所有差距都是文化差异：共享病房（单人间约 12%、床位使用率 89.6%）是可测量的资源约束。需要时间和隐私就挂国际部或特需门诊。' },
+          { en: 'A short consultation is usually the end of a long process, not indifference — but if you leave without asking your questions, that is a real problem. Bring a one-minute list and ask for risks in writing.', zh: '短问诊通常是长流程的末端，不是敷衍——但如果没问出想问的就离开，那是真问题。带 1 分钟问题清单，重要风险要求书面确认。' },
+        ],
+        sources: [
+          { label: 'NHC — 2024 national health statistics bulletin (7.2 visits per doctor per day, 89.6% tertiary bed occupancy)', url: 'https://www.nhc.gov.cn/guihuaxxs/c100133/202512/f1c3a3c617484a27a1a26a468afbaeee/files/2024%E5%B9%B4%E6%88%91%E5%9B%BD%E5%8D%AB%E7%94%9F%E5%81%A5%E5%BA%B7%E4%BA%8B%E4%B8%9A%E5%8F%91%E5%B1%95%E7%BB%9F%E8%AE%A1%E5%85%AC%E6%8A%A5-20251201161542231.pdf' },
+          { label: 'Chinese Journal of Health Service Management — WHO-method study, average consultation 382 seconds', url: 'https://qikan.cqvip.com/Qikan/Article/Detail?id=32931929' },
+          { label: 'Cureus / PMC — 620 oncology follow-ups, mean consultation 4.85 minutes', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11000034/pdf/cureus-0016-00000055597.pdf' },
+          { label: 'Xuzhou medical service price catalogue — single/suite rooms capped at 10% of beds', url: 'https://ybj.xz.gov.cn/ybj/6c8add1a-dc87-49d3-a8f3-efebd85cf2f8/29bbb16b-7ce7-42aa-880c-e48840f7374e/%E5%BE%90%E5%8C%BB%E4%BF%9D%E5%8F%91%E3%80%942024%E3%80%954%E5%8F%B7%E5%BE%90%E5%B7%9E%E5%B8%82%E5%8C%BB%E7%96%97%E6%9C%8D%E5%8A%A1%E4%BB%B7%E6%A0%BC%E7%9B%AE%E5%BD%95%EF%BC%882023%E7%89%88%EF%BC%89.pdf' },
+          { label: 'Qingdao Municipal Hospital — visiting policy, 24-hour companion pass plus set visiting windows', url: 'https://www.qingdao.gov.cn/ywdt/zwzl/ggqsydwgk/wsjk_208049/yy/qdsslyy/xfyts/ylzx/202309/t20230907_7456031.shtml' },
+          { label: 'Guzhen county — visiting and companion rules, doctor-order required to stay overnight', url: 'https://www.guzhen.gov.cn/zfxxgk/public/26241/51646819.html' },
+          { label: 'Zhongshan Boai Hospital — companion limited to one fixed person, set visiting hours', url: 'https://m.zsboai.com/hos_mgr/2025/Pdy96PdQ.html' },
+          { label: 'Shanghai international medical service study — 65.8% communication, 45.7% procedure complaints', url: 'https://hdpr.shdrc.org/EN/10.12458/HDPR.202412005' },
+          { label: 'China News — Israeli specialist in Guangzhou, 110 patients a day vs 15 at home', url: 'https://m.chinanews.com/wap/detail/cht/zw/7955557.shtml' },
+          { label: 'New York Times Chinese — Japanese patient at PLA 306 Hospital, blunt clinical style', url: 'https://m.nytchina.com/china/20161011/kato-beijing-hospital' },
+          { label: 'CancerFax — what to expect at a Chinese cancer hospital, family as care team', url: 'https://cancerfax.com/zh/guides/what-to-expect-at-a-chinese-cancer-hospital' },
+          { label: 'LinkChinaMed — public tertiary VIP vs private foreign-funded hospitals, 8 cultural differences', url: 'https://linkchinamed.com/zh/resources/public-grade-3a-vip-vs-private-hospitals-guide' },
+        ],
+      },
+      {
+        n: 13,
+        title: 'Incomplete discharge paperwork',
+        desc: 'Only the discharge record must be handed to you by rule. Diagnosis certificates, fee lists, copies and imaging all have to be requested — leave before you fly home.',
+        type: 'fact',
+        href: '/guides/results/',
+        verified: true,
+        detail: [
+          'The claim holds, but the reason is more specific: there is no national rule that hands you a fixed file at discharge. Only the discharge record is directly required to go to the patient — the national standard says it is written in two copies, one kept in the chart and one given to you, and must include medication, follow-up plan and the doctor signature. Everything else you have a right to but must ask for: a diagnosis certificate is issued on request (one hospital issues three copies — hospital, insurance and patient); copies of the chart need an application at the medical records office after filing, usually three to seven working days, with a seal that insurers and other hospitals require — an unstamped copy is often rejected. You cannot take the original chart: the hospital keeps it for at least 30 years. If told the chart is not ready, the rules allow copying the completed parts first.',
+          'Imaging is the biggest trap. A printed film holds only key frames from a CT or MRI that may run to hundreds or thousands of images; ask instead for the full DICOM data on a USB drive or disc, plus the paper report, and ask whether cloud images are offered. A cloud image may not count as diagnostic evidence in formal or legal settings, so for insurance or second opinions insist on the sealed DICOM disc. Follow-up is a real duty too: the 2023–2025 surgery safety plan requires written discharge instructions with a contact number and defined follow-up, at least yearly for grade-four surgery and within 24 hours for day surgery, and local rules expect the first follow-up booked before you leave. Ask for that appointment in writing and keep the department number — hospital calls to overseas numbers generally do not work. English documents are a separate problem (see problem 14): public hospitals must write records in Chinese and have no legal duty to translate.',
+        ],
+        detailZh: [
+          '方向属实，但原因更具体：没有一部法规规定出院时自动给你一套固定文件。只有出院记录是规范直接要求交患者的——国家规范要求一式两份，一份存入病历、一份交患者，内容须含带药、随访计划和医师签名。其余都是「有权获取但须主动申请」：诊断证明按需开具（有医院一式三份：医院留存、医保结算、交患者）；病历复印件要向病案室申请，通常出院归档后 3 至 7 个工作日才能复印，且必须加盖病案复印专用章——保险和异地医院认这个章，没章的复印件常不被采信。原件不能带走：住院病历由医院保管至少 30 年。若被告知「病历未归档不能复印」，规定允许对已完成部分先复印。',
+          '影像是最大的坑。胶片只印得出 CT/MRI 几百上千幅图里的关键几张；要的是完整 DICOM 数据（U 盘或光盘）加纸质报告，并问清有无云胶片。云影像在司法鉴定或正式会诊场景可能不被当作诊断依据，所以保险或海外二次诊疗要坚持索取带印章的 DICOM 光盘。随访也是真义务：2023—2025 手术质量安全方案要求书面告知出院医嘱并提供联系方式、按病种定随访，四级手术原则上每年至少 1 次、日间手术出院后 24 小时内首次随访；地方制度要求出院时由主管医师完成首次复诊预约。务必当场书面确认预约并留科室电话——医院电话随访对海外号码基本不可行。英文病历是另一个问题（见编号 14）：公立医院依法用中文书写，没有翻译的法定义务。',
+        ],
+        highlight: [
+          { en: 'Before you leave, ask for four things by name: discharge record, diagnosis certificate, sealed chart copies and full DICOM imaging on a USB drive — none but the first is handed over automatically.', zh: '离院前按名字要四样：出院记录、诊断证明、盖章病历复印件、U 盘里的完整 DICOM 影像——除第一样外都不是自动给你的。' },
+          { en: 'A printed film is not the full scan: it holds only key frames. For overseas second opinions ask for the complete DICOM data and keep the paper report.', zh: '胶片不等于全部影像，只印关键几张。海外二次诊疗要拿完整 DICOM 数据，并保留纸质报告。' },
+        ],
+        sources: [
+          { label: 'NHC — medical record management rules 2013 (copying rights, seal, 30-year retention, copy completed parts first)', url: 'https://www.nhc.gov.cn/wjw/c100175/201312/0430f5400b4e482b9a4d766f16ce1b55.shtml' },
+          { label: 'State Council order 701 — medical dispute prevention rules, article 16 (right to copy charts and imaging)', url: 'https://www.gov.cn/gongbao/content/2018/content_5323086.htm' },
+          { label: 'NHC — basic standards for writing medical records, official document (discharge record, two copies, one to patient)', url: 'https://www.nhc.gov.cn/wjw/gfxwj/201002/79d42b9c8b3f47ee91000d31de116784/files/1733384361932_86985.doc' },
+          { label: 'Peking University School of Stomatology — diagnosis certificate issued in three copies, hospital rules', url: 'https://ss.bjmu.edu.cn/Mobile/Article/Index/103134' },
+          { label: 'Kunming Guandu District People Hospital — film is key frames only, how to copy full DICOM data', url: 'https://kmsgdqrmyy.org.cn/contentkmju58498' },
+          { label: 'Zhuhai health bureau — free DICOM disc service, cloud film and imaging data sharing', url: 'https://wsjkj.zhuhai.gov.cn/gkmlpt/content/3/3674/mpost_3674372.html' },
+          { label: 'NHC — promoting mutual recognition of test results, cloud-film policy (guoban yiyi han 392)', url: 'https://www.nhc.gov.cn/wjw/c100175/202107/464bd754a9c74ccbb6cff0feb62d0e5b.shtml' },
+          { label: 'NHC — surgery quality safety action plan 2023–2025 (written discharge instructions, required follow-up)', url: 'https://www.nhc.gov.cn/wjw/c100376/202308/ddc2ac553ee64d378016ba5e8338b0d4.shtml' },
+          { label: 'Yantai government — discharge, follow-up and re-appointment rules (first appointment booked at discharge)', url: 'https://www.yantai.gov.cn/art/2022/9/8/art_79262_2997970.html' },
+          { label: 'Lanling county — discharge health education and follow-up system (materials prepared at discharge)', url: 'http://lanling.gov.cn/info/7797/78273.htm' },
+          { label: 'Nanfang Daily — foreign patients in public hospitals, Chinese records are the legal duty, follow-up by email', url: 'https://www.nfnews.com/content/ky9vX0lq3G.html' },
+          { label: 'To China Care — CCD vs ICD-10 for international insurance claims, 8-item pre-departure checklist', url: 'http://tochinacare.com/zh-CN/blog/ccd-vs-icd10-guide-international-patients' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'after',
+    num: '03',
+    title: 'After you go home',
+    subtitle: 'The weakest link in the whole journey',
+    problems: [
+      {
+        n: 14,
+        title: 'No foreign-language medical records',
+        desc: 'Chinese is the legal language of records and hospitals have no duty to translate — but international departments often do. Ask before you leave; the real insurance trap is ICD coding, not translation.',
+        type: 'fact',
+        href: '/guides/results/',
+        verified: true,
+        detail: [
+          'The rule is real: the national standard says records must be written in Chinese, with only common abbreviations and terms with no official Chinese name allowed in foreign languages. An authoritative hospital-management article states plainly that public hospitals have no legal duty to produce foreign-language records or certificates; translated documents are a service, not a right, unless your treatment contract specifies a language. So ask at the international department or records office before you fly — Peking University International Hospital publishes bilingual discharge summaries and diagnosis certificates, and Beijing Friendship Hospital Shunyi launched a bilingual record system in 2024 that generates English versions at one click. Many hospitals give international patients an English summary free or for a small fee; the Chinese original remains the only legal record. If you need it for insurance or legal use, ask for the hospital seal on the English document.',
+          'If you must translate yourself, note that three different things get confused. A certified translation needs a qualified agency, a translation-specific seal and a translator statement; self-translation and machine translation are usually rejected. Notarisation is a separate step ("translation matches original") and some countries need a further legalisation or apostille — destination countries have their own sworn-translator systems (NAATI in Australia, ATIO in Canada) that do not recognise Chinese CATTI. But the biggest reason claims stall is neither of these: Chinese hospitals code diagnoses with six-digit national extensions (I10.x01, C34.x01) while international insurers read four-character WHO ICD-10 (I10, C34), so automated systems reject the code outright. Ask your doctor early for a clear diagnosis and WHO base code, check eight items before discharge (passport name, explicit diagnosis, base code, English diagnosis name, diagnostic evidence, treatment-to-bill match, signature and seal on each page, PDF copy), and if already home ask the records office within 30 days for a supplementary international discharge summary mapping the codes. Notarisation does not fix a coding mismatch.',
+        ],
+        detailZh: [
+          '规定属实：国家规范要求病历必须用中文书写，只允许通用外文缩写和无正式中文译名的名称用外文。权威医院管理文章明确写道，公立医院没有法定义务为患者出具外文病历或医学证明——译文是服务不是权利，除非诊疗合同里约定了文种。所以离院前要去国际部或病案室主动申请：北京大学国际医院公开提供中英文对照的出院小结、门诊病历、诊断证明等；北京友谊医院顺义院区 2024 年上线双语病历系统，诊断、用药、手术记录可一键生成英文版。很多医院对国际患者免费或收少量费用给英文摘要，但中文原件才是唯一法定病历；若用于保险或法律用途，要求英文件盖章。',
+          '如果只能自己翻译，要注意三件事常被混为一谈。认证翻译需要有资质的翻译机构、翻译专用章和译员声明；自译和纯机翻通常被拒。公证是另一道「译本与原本相符」，有些国家还要再加领事认证或附加证明书——而且目的地国各有自己的认证译员体系（澳大利亚 NAATI、加拿大 ATIO），不认中国的 CATTI。但理赔卡住的最大原因既不是翻译也不是公证：中国医院用六位国家扩展码（I10.x01、C34.x01），国际保险公司读四位 WHO 基础码（I10、C34），系统直接判「无效编码」。所以问诊早期就请医生写明确诊断和 WHO 基础码，离院前核对八项（护照姓名、明确诊断、基础码、英文诊断名、诊断依据、治疗与账单对应、每页签名盖章、拿到 PDF）；若已回国，30 天内联系病案室申请补充国际出院小结做编码映射。公证解决不了编码不匹配。',
+        ],
+        highlight: [
+          { en: 'Foreign-language records are a service, not a legal right — ask the international department before you leave, and get the English document stamped if an insurer or embassy will use it.', zh: '外文病历是服务、不是法定权利——离院前就去国际部申请；若保险或使馆要用，务必让英文件盖章。' },
+          { en: 'Claims stall over ICD codes, not translation: China uses six-digit codes (I10.x01), insurers read four-character WHO codes (I10). Ask for the WHO base code before you leave.', zh: '理赔卡住常因 ICD 编码而非翻译：中国用六位码（I10.x01），保险公司读 WHO 四位码（I10）。离院前就要到基础码。' },
+        ],
+        sources: [
+          { label: 'CMDA — full text of Ministry of Health basic standards for medical record writing, articles 5/6 (Chinese required)', url: 'https://www.cmda.net/zlwqgzdt/1850.jhtml' },
+          { label: 'Nanfang Daily — what public hospitals should note when receiving overseas patients (no legal duty to issue foreign-language records)', url: 'https://www.nfnews.com/content/ky9vX0lq3G.html' },
+          { label: 'NHC — medical record management rules 2013 (right to copy Chinese records, seal, 30-year retention)', url: 'https://www.nhc.gov.cn/zwgk/wtwj/201312/a84f3666d1be49f7a959d7912a978db7.shtml' },
+          { label: 'Peking University International Hospital — bilingual discharge summaries, diagnosis certificates and 51-language translation', url: 'https://www.pkuih.edu.cn/specialized-center/details_1071_47848.html' },
+          { label: 'Beijing Daily — Friendship Hospital Shunyi bilingual record system launched 2024, English records at one click', url: 'https://bjwb-app.bjd.com.cn/content/s69b10465e4b0687a2892626d.html' },
+          { label: 'Beijing Chaoyang Hospital — how to copy records, passport plus residence permit accepted, 7 working days', url: 'https://www.bjcyh.com.cn/Html/News/Articles/16651.html' },
+          { label: 'Med China Guide — how foreign patients request English medical reports (commercial guide, not a regulation)', url: 'https://www.medchinaguide.com/faq/english-medical-reports-china-foreign-patient-guide-zh/' },
+          { label: 'NHC — 2016 rules on discharge front-sheet data, article 6 (ICD-10 and ICD-9-CM-3 codes)', url: 'https://www.nhc.gov.cn/yzygj/c100068/201606/2e3b6393fcff4f0095a45a507a975f2f.shtml' },
+          { label: 'To China Care — CCD vs WHO ICD-10, claim rejection patterns, 8-item checklist, 30-day international summary', url: 'https://tochinacare.com/zh-CN/blog/ccd-vs-icd10-guide-international-patients' },
+          { label: 'Allianz — overseas critical illness claim guide, certified translation and consular notarisation requirements', url: 'https://www.allianz.com.cn/allianz/8341ac4bedd14f9f90573a635e72d372.pdf' },
+          { label: 'Jiangxi government service — notarisation guide, translation agency seal and dual-certificate countries', url: 'https://www.jxzwfww.gov.cn/jxzw/bszn/index.do?webId=67&itemCode=361121-000201026000-GG-066-30' },
+          { label: 'Sichuan Notary Association — guidelines on foreign-related notarisation, translation of attached documents', url: 'https://www.rongzhou.gov.cn/rxrmzf/gz1671/pc/content/1988542246322839552/content_1988542246322839552.html' },
+        ],
+      },
+      {
+        n: 15,
+        title: 'Insurance claims rejected',
+        desc: 'The real reasons are missed pre-authorisation, the "ordinary ward" clause, and paperwork — not the loss of JCI accreditation. Check all three before you fly.',
+        type: 'fact',
+        href: '/guides/insurance/',
+        verified: true,
+        detail: [
+          'The usual explanation — "the hospital lost JCI accreditation" — is not the direct cause. JCI closed its China hospital-accreditation business in 2023, and Chinese public hospitals were told in 2019 to stop joining overseas accreditation schemes; the last public hospital withdrew voluntarily in early 2023. But almost no policy says a claim is void because a hospital is no longer JCI-accredited. What that change really does is shrink direct-billing networks and tighten the internal hospital approval lists of insurers. A claim is decided by your own policy. Nearly every policy names three separate tests — the hospital must be public, at least second-tier, and the ORDINARY ward (not VIP, international or cadre ward). The same tertiary hospital can pay in the ordinary ward and be refused in its international wing, where a 2026 case saw only the "special-needs" bed fee excluded and the rest paid. Many international plans add a fourth test: is the hospital on the current network list of the insurer?',
+          'The highest-frequency cause is procedural: no pre-authorisation. Most global policies (Cigna, Bupa, Allianz Care, AXA, MSH, GeoBlue) require you to notify before admission, a major outpatient procedure or a high-cost treatment — even if you pay yourself and claim later. Skipping it can cap payment at 50–80%, or void it entirely outside the network. Emergencies get a 48-hour window to report. Note the other side too: a Shanghai court in 2024 ruled that a "prior written authorisation" clause is an exclusion, and without a clear explanation to the policyholder it does not take effect. The second cluster is paperwork: a fapiao (tax invoice) whose name differs by one letter from your passport, an itemised bill without a finance seal, a receipt used instead of an invoice, a late claim. Get the itemised bill and bilingual discharge summary before you leave, scan everything within 48 hours, and submit within 30 days. All of this only works if the treatment is covered at all — check the exclusions and ICD codes first (see problem 14).',
+        ],
+        detailZh: [
+          '常见说法「医院丢了 JCI 认证所以拒赔」并非直接原因。JCI 于 2023 年关闭中国医院认证业务，2019 年国家卫健委要求公立医院不再参加境外认证，最后一家公立医院 2023 年初主动撤销。但几乎没有哪条保单写明「医院不再是 JCI 就拒赔」——这个变化真正影响的是直付网络收缩、保险公司内部准入变严。赔不赔由你自己的保单说了算。几乎所有保单都设三道独立门槛：公立、二级及以上、且必须是普通部（不含 VIP、国际部、干部病房）。同一家三甲，普通病区能赔，国际医疗部可能被拒；2026 年一个案例只剔除了「特需病房」床位费，其余照赔。许多国际保单还有第四关：医院是否在保险公司当前网络名单内。',
+          '最高频的原因是程序性的：没做预授权。多数全球保单（Cigna、Bupa、安联 Care、AXA、MSH、GeoBlue）要求在住院、大型门诊操作或高额治疗前报备——即使你自费后报销也一样。漏做可能把赔付封顶在 50%–80%，在网络外甚至完全不赔；紧急情况有 48 小时补报窗口。也要知道另一面：上海虹口法院 2024 年判定「事先书面授权」条款属免责条款，未尽明确说明义务则不生效。第二类是材料：发票姓名与护照差一个字母、费用清单没有财务章、把收据当发票、申报超期。离院前拿到逐项清单和双语出院小结，48 小时内扫描存档，30 天内提交。但这一切的前提是治疗本身在保障范围内——先看除外责任和 ICD 编码（见编号 14）。',
+        ],
+        highlight: [
+          { en: 'JCI status is not a rejection clause — your policy is. Check three things: public hospital, second-tier or above, and the ORDINARY ward, not the international wing.', zh: 'JCI 状态不是拒赔条款——你的保单才是。查三样：公立医院、二级及以上、普通部（不是国际部）。' },
+          { en: 'Get pre-authorisation before admission — even if you plan to pay yourself. Skipping it can cut payment to 50–80% or void it. In an emergency, report within 48 hours.', zh: '住院前先做预授权——哪怕打算自费。漏做可能只赔 50%–80% 甚至不赔；紧急情况 48 小时内补报。' },
+        ],
+        sources: [
+          { label: 'Medora — JCI accreditation in China 2026: three-year cycle, whole-hospital vs international-department scope, no reproducible current count', url: 'https://www.medorachina.com/blog/zh/jci-accredited-hospitals-china-2026' },
+          { label: 'Healthcare — JCI closed China business 2023; 2019 NHC stopped public hospitals joining overseas accreditation; local CIHA standard', url: 'https://www.cn-healthcare.com/articlewm/20230415/wap-content-1537045.html' },
+          { label: 'Observer / Tencent — 2019 NHC ban, last public hospital withdrew 2023, CIHA ISQua-certified 2022; few internationally accredited hospitals', url: 'https://news.qq.com/rain/a/20260110A01NUR00' },
+          { label: 'Insurance law team — three fact tests for the designated-hospital clause: public, second-tier, ordinary ward; plus clause-validity test', url: 'https://qzr.cn/sys/140012.html' },
+          { label: 'Harbour Life — 2026 case: 4-year-old in special-needs bed, only that fee excluded, rest paid; policy excludes VIP/international wards', url: 'https://www.harbourlife.com.cn/content/18404.html' },
+          { label: 'MedCareInChina — pre-notification is the single most common rejection cause; skipping caps payment at 50-80%; four required documents', url: 'https://medcareinchina.com/reimbursement-after-self-pay-how-to-prepare-documentation-for-your-own-claim' },
+          { label: 'Financial News — Shanghai Hongkou court 2024: prior-authorisation clause is an exclusion, ineffective without clear explanation; 80,000 yuan awarded', url: 'https://www.financialnews.com.cn/2024-07/03/content_403725.html' },
+          { label: 'Shenlanbao — pre-authorisation triggers and the 48-hour emergency window; unspecified non-compliance may cut 100% to 60%', url: 'https://m.shenlanbao.com/wenda/10-697824' },
+          { label: 'To China Care — six documents when direct billing fails: fapiao, itemised bill, discharge summary, diagnosis, reports, payment proof; receipt trap', url: 'https://tochinacare.com/zh-TW/blog/when-direct-billing-fails-china-hospital-reimbursement-guide' },
+          { label: 'LinkChinaMed — two paths: TPA direct billing with GOP vs pay-and-claim; three document set for reimbursement', url: 'https://linkchinamed.com/zh/resources/international-health-insurance-direct-billing-china' },
+          { label: 'WellCareChina — 13 Shanghai hospitals with publicly stated direct billing, insurers named, checked 2026-09-30 (self-reported, verify with both parties)', url: 'https://www.wellcarechina.com/zh/insurance' },
+        ],
+      },
+      {
+        n: 16,
+        title: 'Follow-up and repeat tests',
+        desc: 'Some repeat tests are medically right; the rest are a paperwork failure. Bring raw data, not printed film — and arrange follow-up in writing before you leave.',
+        type: 'fact',
+        href: '/guides/results/',
+        verified: true,
+        detail: [
+          'The claim holds but hides an important split. Some repeats are correct medicine, not ignorance: China mutual-recognition rules only apply inside China, explicitly exclude doctors diagnostic conclusions, and list six legitimate reasons to re-test (the condition changed, the result changes fast, a major procedure such as surgery or transfusion is planned, an emergency, a forensic assessment, or other genuine need). Blood type, coagulation, infection screening and pre-operative tests are repeated everywhere in the world. What lasts is structural evidence — pathology, genetic tests, the original DICOM series, operative notes and implant records. What expires is a point-in-time number — blood count, CRP, coagulation, glucose, tumour markers. The rest of the gap is information asymmetry you can close: printed film and a phone photo of it cannot be re-read, a one-page English summary is not an operative report, and a Chinese drug name is not an INN. Units also differ (glucose 5.5 mmol/L equals 99 mg/dL, multiply by 18), which is notation, not inaccuracy; reference ranges legitimately vary by lab. There is no law that makes a Chinese report automatically valid abroad, and your home doctor carries legal responsibility for what follows — so a fresh start is often defensive medicine, not discrimination.',
+          'Prepare before you fly, because chasing records remotely is hard. Ask the imaging department for the full DICOM series on disc or USB, and download the cloud-film study while the link still works — links expire. Ask pathology to lend the wax block or unstained slides for review. Get the complete operative report in English (approach, findings, complications, blood loss, implant maker, model and lot), the pathology report, lab values with units and the original reference ranges, a generic-name drug list, the ICD-10 diagnosis, and a one-page follow-up calendar with target values and red-flag thresholds — ideally a letter to the next doctor stamped by the hospital. That single page often prevents a full workup. On follow-up: international departments really do run it — WeChat and email are the de facto standard, one hospital self-reports 90 percent coverage — but there is no national standard, no billing code and no promised call schedule. Time zones and overseas numbers make scheduled phone calls unrealistic. Expect medication and rehab guidance, review of results you upload, and paid video consults — not a regular phone call or a diagnosis by phone.',
+        ],
+        detailZh: [
+          '方向属实，但藏着一个重要区分。有些重做是正确的医学判断，不是医生不懂：中国检查检验互认只适用于境内、明确不含医师诊断结论，并列出六种可重做情形（病情变化、结果变化快、手术输血等重大措施前、急诊、司法鉴定、其他确需复查）。血型、凝血、感染筛查、术前检查在全世界都要重做。能长期有效的是结构性证据——病理、基因检测、原始 DICOM 序列、手术记录、植入物资料；会过期的是时点数值——血常规、CRP、凝血、血糖、肿瘤标志物。剩下的缺口是可以提前补的信息不对称：打印胶片和手机翻拍无法二次阅片，一页英文摘要不等于完整手术报告，中文药名不等于国际通用名。单位也不同（血糖 5.5 mmol/L = 99 mg/dL，乘 18），这是记法差异不是结果不准；参考区间本来就会因实验室而异。没有法规让中国报告在国外自动生效，而接诊医生要对后续治疗负责——所以「从头查」常常是防御性医疗，不是歧视。',
+          '离境前就备齐，因为事后远程追材料很难。向影像科要完整 DICOM 序列刻盘或存 U 盘，云胶片链接要在过期前下载到本地。向病理科借蜡块或未染色白片供复核。拿到完整英文手术报告（术式、术中发现、并发症、失血量、植入物厂商／型号／批号）、病理报告、带单位和原参考区间的逐项化验值、通用名用药清单、ICD-10 诊断，以及写明目标值和警戒线的一页随访日历——最好再要一封盖医院章、写给下一位接诊医生的说明信，这一页常能省掉整套复查。随访方面：国际部确实在做——微信和邮件是事实标准，有医院自报覆盖率 90%——但没有国家标准、没有收费项目、也没有承诺的定时来电。时区和境外号码使定时电话不现实。合理的预期是拿到用药与康复指导、上传结果请对方解读、约到付费视频咨询——不是固定来电，更不是靠电话下诊断。',
+        ],
+        highlight: [
+          { en: 'Some repeats are medically necessary; the rest are a paperwork failure. Bring the DICOM series, not printed film — and ask pathology for the wax block or slides.', zh: '有些重做是医学必要，有些是材料缺失造成的。带完整 DICOM 数据而不是打印胶片——病理要借蜡块或白片。' },
+          { en: 'Ask for a written follow-up calendar with target values and warning thresholds before you leave, plus stamped contact details. Expect email or messaging, not scheduled phone calls.', zh: '离院前要一份写明目标值和警戒线的随访日历，并留盖章的联系方式。现实是邮件或微信随访，别指望定时电话。' },
+        ],
+        sources: [
+          { label: 'NHC — 2022 rules on mutual recognition of test results: scope limited to China, diagnostic conclusions excluded, six valid reasons to re-test', url: 'https://www.nhc.gov.cn/wjw/c100175/202202/5957fa71357c4649be93ccdad7974860.shtml' },
+          { label: 'NHC — 2024 guidance: cross-institution access by end-2025, national sharing by 2027, cross-region mutual recognition by 2030 (all domestic)', url: 'https://www.nhc.gov.cn/wjw/c100375/202411/6b02950e5bc448b988f346f8119263ae.shtml' },
+          { label: 'Orient Health Link — why US doctors repeat overseas work: complete English operative report, DICOM, implant documents, INN drug list (commercial provider, not a regulation)', url: 'https://www.orienthealthlink.com/zh/blog/surgery-china-will-us-doctor-accept-it' },
+          { label: 'China Medical Checkup — home doctors can use China results: itemised values with units and ranges, DICOM not photos, cloud links expire, SI vs conventional units', url: 'https://chinamedicalcheckup.com/resources/china-medical-records-home-doctor' },
+          { label: 'Zhenghe Medical Tourism — report reuse depends on time, item and condition; ask pathology for wax block or slides; pre-communication can cut repeat costs', url: 'https://www.cmtf.net/newsview_8083.html' },
+          { label: 'Chongqing Medical University Second Affiliated Hospital — WeChat and email cross-border follow-up channel for a Bangladesh patient', url: 'https://www.cqsahcqmu.cn/index.php?c=show&id=23449' },
+          { label: 'Rednet — Changsha Taihe Hospital: Gabon patient lost to follow-up, reached again via social media; three barriers named by doctors', url: 'https://health.rednet.cn/content/646055/67/16500262.html' },
+          { label: 'Hunan Taihe Hospital — same follow-up cases, WeChat tracking of a US patient, 30+ countries served', url: 'https://www.hnthyy.cn/xwzx_3/661.html' },
+          { label: 'China Hospital CEO — Peking University International Hospital self-reports 90 percent follow-up coverage and 95 percent satisfaction', url: 'https://mp.h-ceo.com/post/5416.html' },
+        ],
+      },
+      {
+        n: 17,
+        title: 'Complications and disputes',
+        desc: 'Care after you get home is costly and returning is hard — but jurisdiction and applicable law are actually clear. The real obstacles are evidence, expert assessment and time.',
+        type: 'fact',
+        verified: true,
+        detail: [
+          'The original wording says jurisdiction, applicable law and enforcement are uncertain. That is the one thing this research overturns: all three are unusually clear. Under article 44 of the conflict-of-laws law, tort liability follows the law of the place of the act — a treatment carried out in China means Chinese law applies, whatever your passport; the only exceptions are a shared place of residence or an agreement reached after the event, and hospitals rarely agree to a foreign law. Jurisdiction lies with the court of the place of the act or the defendant — a Chinese hospital, so a Chinese court. Foreigners suing in Chinese courts have the same rights as Chinese citizens (same principle, with reciprocity if the other country restricts Chinese plaintiffs), but must use a Chinese lawyer, bear translation costs, and notarise and legalise papers signed abroad. Thus our finding: you can sue, and Chinese law will apply. The word "uncertain" belongs somewhere else.',
+          'The real cost sits in four places. First, time and evidence: the record must be sealed with both sides present, a death case needs an autopsy within 48 hours (7 with freezing), and sealed records can be opened by the hospital after three years of silence. A Korean patient operated on in 2002 sued in 2003; because she was not in China the assessment was suspended, and it resumed only when she returned in 2009 — compensation of 50,000 yuan seven years later. Second, enforcement is lopsided: a Chinese judgment is enforced against the hospital here, its assets are here; but a home-country judgment against a Chinese hospital needs a treaty or reciprocity to be enforced in China — and China has no such treaty with the United States, Britain, Germany, Japan or South Korea, and has not joined the Hague judgments convention. Third, consular help has hard limits: Chinese consular protection covers Chinese citizens abroad, not foreigners in China; your own embassy can give lists of lawyers, translators and hospitals and attend a hearing, but cannot sue for you, pay your fees or intervene in the case. Fourth, money: damages are calculated on Chinese standards, though a higher place of residence can be argued with proof — a foreign child case in Yantai awarded 480,076 yuan at 55 percent liability using the parents residence in Beijing. Civil legal aid for foreigners is not a general right: it depends on treaty or reciprocity, while criminal legal aid is clearer. Use mediation or the medical-dispute commission, act before you leave, and treat re-entry for assessment as a real possibility.',
+        ],
+        detailZh: [
+          '原文说管辖、法律适用、执行「不确定」——这是本条唯一被推翻的断言：三样其实都很明确。涉外侵权依《涉外民事关系法律适用法》第 44 条适用侵权行为地法律，在中国做的治疗就适用中国法，与国籍无关；例外只有共同经常居所地或事后双方协议选法，而医院几乎不会同意外国法。管辖是侵权行为地或被告住所地法院——被告是中国医院，那就是中国法院。外国人在中国法院起诉与中国公民权利同等（同等原则＋对等原则），但必须委托中国律师、翻译费自担、境外签署的文件要公证认证。所以结论是：你能告，而且适用中国法；「不确定」这个词放错了地方。',
+          '真正的成本在另外四处。一、时间与证据：病历封存须医患双方在场，死亡案件 48 小时内尸检（有冻存条件 7 日），封存满 3 年未提要求医院可自行启封。一位韩国患者 2002 年在华手术、2003 年起诉，因本人不在境内鉴定中止，直到 2009 年再次入境才恢复——七年后获赔 5 万元。二、执行是单向的：中国判决直接在中国向医院执行，医院财产在这里；但本国法院判中国医院败诉，要拿到中国执行需条约或互惠——中国与美国、英国、德国、日本、韩国都没有民商事判决条约，也未加入海牙判决公约。三、领事帮助有硬边界：中国领事保护保护的是海外中国公民，不覆盖在华外国人；你应找本国驻华使领馆，他们能给律师、翻译、医院名单并旁听，但不能代为索赔、不付费用、不干预司法。四、钱：赔偿按中国标准计算，住所地标准更高可举证争取——烟台一个外籍患儿案按父母在北京的居住地标准、医院担责 55%，赔 480,076 元。外国人的民事法律援助不是普遍权利，要看条约或互惠；刑事法援则明确。优先走医调委或调解，离境前就动手，并把「为鉴定再入境」当成现实可能。',
+        ],
+        highlight: [
+          { en: 'Chinese law applies and a Chinese court hears it — the real obstacles are evidence, assessment, time and enforcement, not legal uncertainty.', zh: '适用中国法、中国法院管辖——真正的障碍是证据、鉴定、时间和执行，不是法律不确定。' },
+          { en: 'Act before you fly home: seal the records, decide on an autopsy within 48 hours, and expect to return in person for the expert assessment.', zh: '回国前就动手：封存病历、48 小时内决定是否尸检，并预期要为鉴定亲自返华一趟。' },
+        ],
+        sources: [
+          { label: 'State Council — Medical Dispute Prevention and Handling Regulation (order 701): five routes, direct lawsuit, record sealing, 48-hour autopsy, assessment', url: 'https://www.gov.cn/zhengce/content/2018-08/31/content_5318057.htm' },
+          { label: 'Shanghai High Court — quotes article 44 of the Law on Application of Laws to Foreign-related Civil Relations (law of the place of the act)', url: 'https://www.hshfy.sh.cn/shfy/web/xxnr.jsp?pa=aaWQ9MTAyMDI3MDAwNyZ4aD0xJmxtZG09bG01MTkPdcssz' },
+          { label: 'State Council — Consular Protection and Assistance Regulation, articles 1 and 3: protects Chinese citizens abroad, not foreigners in China', url: 'https://www.gov.cn/zhengce/zhengceku/202307/content_6891761.htm' },
+          { label: 'Chinese Embassy in Malawi — eight can and eight cannot: lists of lawyers and hearings, but no claims, no fees, no interference in courts', url: 'https://mw.china-embassy.gov.cn/chn/lqfw/LQFW3_Lsbh/lstx/202608/t20260826_12010387.htm' },
+          { label: 'Mudanjiang Aimin District Court — Korean patient: surgery 2002, suit 2003, assessment suspended while abroad, resumed 2009, 50,000 yuan', url: 'http://www.mdjamcourt.gov.cn/public/detail.php?id=801' },
+          { label: 'Yantai Justice Bureau — foreign child case: 40-60 percent participation, 55 percent liability, 480,076 yuan using residence standard, about 3 months', url: 'https://sfj.yantai.gov.cn/art/2018/8/28/art_17021_1704240.html' },
+          { label: 'China National People Mediation Association — Korean patient case: 70 percent liability, Korean hospital costs and airfare, notarisation and embassy legalisation', url: 'https://zhqgtjxh.com/content.php?id=583' },
+          { label: 'Peking University Legal — recognition and enforcement of foreign judgments: articles 298/299, treaty or reciprocity, divorce exception in interpretation art.542', url: 'https://www.pkulaw.com/experts/b906311416bf7923d4ce3b196a7506a6bdfb.html' },
+          { label: '66law — Beijing case (2023) Jing 0102 Min Chu 26486: foreign national facial palsy, full causation, 430,000 yuan, papers notarised and translated', url: 'https://lawyers.66law.cn/s240328a1f0894_anli620540.aspx' },
+          { label: 'China Medical Dispute Network / China Court Network — Korean woman sought 1 million yuan, mediated to 110,000 after court explained Chinese standards', url: 'http://www.chinayhjf.com/detail_1214356442.html' },
+          { label: 'Lawyer Net — article 44 explained: common residence first, law of the act second, foreign law must be proved or Chinese law applies', url: 'https://m.maxlaw.cn/n/20261021/11857279565645.shtml' },
+        ],
+      },
+    ],
+  },
+];
 ---
 
-<BaseLayout title="Home">
+<BaseLayout title="Start here">
   <section class="hero">
-    <div class="hero-badge" data-i18n="home.badge">Free · Open Source · Always Updated</div>
-    <h1><span data-i18n="home.title1">Getting care in China,</span><br/><span class="accent" data-i18n="home.title2">without the guesswork.</span></h1>
-    <p class="hero-sub">
-      <span data-i18n="home.sub1">A healthcare navigation handbook for foreigners in China.</span><br/>
-      <span data-i18n="home.sub2">Turning the unwritten rules into steps you can follow — and cards you can show.</span>
+    <span class="eyebrow">A practical handbook for foreigners in China</span>
+    <h1>Getting care in China.<br /><span>Here is what to do next.</span></h1>
+    <p class="lead">
+      The hard part is rarely the medicine — it is the passport registration, the department you cannot find,
+      the card that will not work, and the receipt your insurer wants. This handbook answers those problems
+      with steps you can follow today.
     </p>
     <div class="hero-actions">
-      <a href="/cards/" class="btn" data-i18n="home.cta1">Browse phrase cards</a>
-      <a href="/about/" class="btn btn-outline" data-i18n="home.cta2">About the project</a>
+      <a href="#situations" class="btn">What is my situation?</a>
+      <a href="#problems" class="btn btn-outline">See the 17 problems</a>
+      <a href={`${base}guides/`} class="btn btn-outline">All {guides.length} guides</a>
+    </div>
+    <p class="hero-note">Process guidance only. No diagnosis, dosage, or treatment plans.</p>
+  </section>
+
+  <section class="emergency-strip">
+    <div>
+      <strong>Emergency right now?</strong>
+      <span>Call <b>120</b> for an ambulance, or go to the nearest emergency department (急诊). Triage comes before registration.</span>
+    </div>
+    <a href={`${base}guides/emergency/`} class="btn btn-danger btn-sm">Emergency steps →</a>
+  </section>
+
+  <section id="situations" class="situations">
+    <div class="section-head">
+      <h2>Pick the problem you have</h2>
+      <span class="section-meta">{guides.length} guides · {cards.length} phrase cards</span>
+    </div>
+    <div class="situation-grid">
+      {guides.map((guide, index) => (
+        <a href={`${base}guides/${guide.id.replace(/\.md$/, '')}/`} class:list={['situation', { urgent: guide.data.urgency === 'now' }]}>
+          <span class="situation-num">{String(index + 1).padStart(2, '0')}</span>
+          <span class="situation-body">
+            <span class="situation-tag">{categoryLabels[guide.data.category]}</span>
+            <strong>{guide.data.title}</strong>
+            <span class="situation-summary">{guide.data.summary}</span>
+          </span>
+          <span class="situation-arrow" aria-hidden="true">→</span>
+        </a>
+      ))}
     </div>
   </section>
 
-  <section class="features">
-    <h2 data-i18n="home.features.title">What the handbook offers</h2>
-    <div class="feature-grid">
-      <div class="feature">
-        <div class="feature-icon">🗣️</div>
-        <h3 data-i18n="home.f1.title">Show-it phrase cards</h3>
-        <p data-i18n="home.f1.desc">Bilingual, one screen per card. Turn your phone to the nurse — no speaking needed.</p>
+  <section id="problems" class="problems">
+    <div class="section-head">
+      <h2>17 problems you will actually face</h2>
+      <span class="section-meta">Grouped by where they hit you</span>
+    </div>
+    <p class="problems-intro">
+      Not phrasebook problems — structural ones. Most guides and agencies only talk about the first few.
+      The list below follows the whole journey, and the last stage is the one nobody prepares you for.
+    </p>
+    {problemStages.map((stage) => (
+      <div class="stage" id={`stage-${stage.id}`}>
+        <div class="stage-head">
+          <span class="stage-num">{stage.num}</span>
+          <div>
+            <h3>{stage.title}</h3>
+            <p>{stage.subtitle}</p>
+          </div>
+          <span class="stage-count">{stage.problems.length} problems</span>
+        </div>
+        <ol class="problem-list">
+          {stage.problems.map((problem) => (
+            <li class="problem">
+              <span class="problem-n">{String(problem.n).padStart(2, '0')}</span>
+              <div class="problem-body">
+                <div class="problem-title-row">
+                  <strong>{problem.title}</strong>
+                  <span class:list={['problem-type', problem.type === 'analysis' ? 'analysis' : 'fact']}>
+                    {problem.type === 'analysis' ? 'Analysis' : 'Fact'}
+                  </span>
+                </div>
+                <p>{problem.desc}</p>
+                {problem.verified && (
+                  <div class="problem-verified">
+                    <span class="verified-label">Verified detail · 已核查</span>
+                    {problem.detail?.map((para, i) => (
+                      <>
+                        <p>{para}</p>
+                        {problem.detailZh?.[i] && <p class="detail-zh">{problem.detailZh[i]}</p>}
+                      </>
+                    ))}
+                    {problem.highlight && (
+                      <div class="problem-highlight">
+                        <span class="highlight-label">⚠ Watch out · 注意</span>
+                        <ul>
+                          {problem.highlight.map((point) => (
+                            <li>
+                              <span>{point.en}</span>
+                              <span class="highlight-zh">{point.zh}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {problem.sources && (
+                      <div class="problem-sources">
+                        <span class="sources-label">Sources · 出处</span>
+                        <ul>
+                          {problem.sources.map((source) => (
+                            <li><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
+                {problem.href && <a class="problem-link" href={`${base}${problem.href.replace(/^\//, '')}`}>See the guide →</a>}
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
-      <div class="feature">
-        <div class="feature-icon">🧭</div>
-        <h3 data-i18n="home.f2.title">Step-by-step flows</h3>
-        <p data-i18n="home.f2.desc">Organized by your journey. No diagnosis — just process.</p>
+    ))}
+    <p class="problems-note">
+      These problems come from field notes on the ground. City-specific details are marked unverified until
+      someone checks them in person — see <a href={`${base}about/`}>how this project works</a>.
+    </p>
+  </section>
+
+  <section class="how">
+    <div class="section-head"><h2>How to use this handbook</h2></div>
+    <div class="how-grid">
+      <div class="card-surface how-item">
+        <span class="step-num">1</span>
+        <h3>Pick your situation</h3>
+        <p>Start from the problem, not from a list of departments or translations.</p>
       </div>
-      <div class="feature">
-        <div class="feature-icon">🌍</div>
-        <h3 data-i18n="home.f3.title">Multilingual & local</h3>
-        <p data-i18n="home.f3.desc">English first, community-reviewed. Guangzhou & Hangzhou field-checked first.</p>
+      <div class="card-surface how-item">
+        <span class="step-num">2</span>
+        <h3>Follow the steps</h3>
+        <p>Each guide gives a quick answer, a checklist, and the traps to avoid.</p>
+      </div>
+      <div class="card-surface how-item">
+        <span class="step-num">3</span>
+        <h3>Show a card if needed</h3>
+        <p>When words fail, open one of the {cards.length} short cards and turn the screen to staff.</p>
       </div>
     </div>
   </section>
 
   <section class="boundary">
-    <h2 data-i18n="home.boundary.title">What we do NOT do</h2>
-    <div class="disclaimer" data-i18n="home.boundary.text">
-      We do not provide diagnosis, dosage, or treatment plans. For medical judgment, consult a qualified professional.
-    </div>
-  </section>
-
-  <section class="cta">
-    <h2 data-i18n="home.cta.title">Make it better</h2>
-    <p data-i18n="home.cta.text">Found an error? Speak a language? Want to adopt a city? You do NOT need to know Git — just fill in a form.</p>
-    <button class="btn" id="home-feedback" data-i18n="home.cta.btn">Contribute</button>
+    <h2>What we do not do</h2>
+    <p>
+      We do not tell you what you have, what dose to take, or which treatment is right. For medical judgement,
+      consult a qualified doctor or pharmacist. City-specific hospital and insurance details are marked as
+      unverified until someone checks them on site.
+    </p>
+    <a href={`${base}about/`}>How this project works →</a>
   </section>
 </BaseLayout>
 
 <style>
-  .hero { padding: 64px 0 48px; text-align: center; }
-  .hero-badge {
-    display: inline-block; padding: 6px 14px; background: var(--primary-light);
-    color: var(--primary); border-radius: 20px; font-size: 13px;
-    font-weight: 700; margin-bottom: 20px;
+  .hero { padding: 58px 0 34px; }
+  .hero h1 {
+    font-size: clamp(34px, 6.4vw, 54px);
+    margin: 0 0 18px;
+    letter-spacing: -0.035em;
   }
-  .hero h1 { font-size: clamp(32px, 7vw, 48px); line-height: 1.2; margin: 0 0 20px; letter-spacing: -0.02em; }
-  .hero h1 .accent { color: var(--primary); }
-  .hero-sub { font-size: 17px; color: var(--text-muted); line-height: 1.8; margin: 0 auto 28px; max-width: 520px; }
-  .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  section { margin-bottom: 56px; }
-  section h2 { font-size: 24px; margin: 0 0 20px; }
-  .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-  .feature { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
-  .feature-icon { font-size: 28px; margin-bottom: 10px; }
-  .feature h3 { font-size: 16px; margin: 0 0 6px; }
-  .feature p { font-size: 14px; color: var(--text-muted); margin: 0; line-height: 1.7; }
-  .cta { text-align: center; padding: 40px 20px; background: var(--primary-light); border-radius: var(--radius); }
-  .cta p { color: var(--text-muted); margin-bottom: 20px; }
-  #home-feedback { border: none; cursor: pointer; }
-</style>
+  .hero h1 span { color: var(--primary); }
+  .lead {
+    max-width: 680px;
+    font-size: 16px;
+    color: var(--text-muted);
+    line-height: 1.8;
+    margin: 0 0 26px;
+  }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .hero-note { margin: 18px 0 0; font-size: 12px; color: var(--text-muted); }
 
-<script>
-  document.getElementById('home-feedback')?.addEventListener('click', () => {
-    document.getElementById('feedback-fab')?.click();
-  });
-</script>
+  .emergency-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    background: var(--accent-light);
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin: 18px 0 54px;
+  }
+  .emergency-strip div { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+  .emergency-strip strong { color: var(--accent); font-size: 16px; }
+  .emergency-strip b { color: var(--accent); }
+
+  section { margin-bottom: 58px; }
+  .section-meta { font-size: 13px; color: var(--text-muted); }
+
+  .situation-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .situation {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    color: var(--text);
+    box-shadow: var(--shadow);
+    transition: border-color .15s, transform .15s;
+  }
+  .situation:hover {
+    text-decoration: none;
+    border-color: var(--primary);
+    transform: translateY(-2px);
+  }
+  .situation.urgent { border-left: 4px solid var(--accent); }
+  .situation-num {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--primary);
+    padding-top: 2px;
+    letter-spacing: .04em;
+  }
+  .situation-body { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .situation-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .situation-body strong { font-size: 16px; line-height: 1.35; }
+  .situation-summary { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+  .situation-arrow { color: var(--primary); font-weight: 700; }
+
+  .problems-intro {
+    max-width: 720px;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.75;
+    margin: -4px 0 30px;
+  }
+  .stage { margin-bottom: 38px; scroll-margin-top: 80px; }
+  .stage-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--primary);
+    margin-bottom: 14px;
+  }
+  .stage-head h3 { margin: 0; font-size: 20px; }
+  .stage-head p { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }
+  .stage-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .stage-count {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .problem-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .problem {
+    display: flex;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+  .problem-n {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--primary);
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+  .problem-body { flex: 1; min-width: 0; }
+  .problem-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .problem-title-row strong { font-size: 14px; line-height: 1.45; }
+  .problem-body p {
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+  .problem-type {
+    flex-shrink: 0;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+  .problem-type.fact { background: var(--primary-light); color: var(--primary); }
+  .problem-type.analysis { background: #fef3c7; color: #92400e; }
+  .problem-verified {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--surface-alt);
+    border-left: 3px solid var(--primary);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+  .verified-label {
+    font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--primary);
+  }
+  .problem-verified p {
+    margin: 6px 0 0; font-size: 12.5px; color: var(--text-muted); line-height: 1.7;
+  }
+  .problem-verified p.detail-zh {
+    margin-top: 2px; font-size: 12px; font-weight: 500; color: #9a3412;
+  }
+  .problem-highlight {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: #ffedd5;
+    border: 2px solid #fb923c;
+    border-radius: var(--radius-sm);
+  }
+  .highlight-label {
+    font-size: 12px; font-weight: 800; letter-spacing: .03em;
+    color: #9a3412;
+  }
+  .problem-highlight ul { margin: 8px 0 0; padding-left: 20px; }
+  .problem-highlight li { font-size: 13.5px; line-height: 1.7; color: #7c2d12; font-weight: 600; }
+  .highlight-zh { display: block; font-size: 12.5px; font-weight: 500; color: #9a3412; margin-top: 2px; }
+  .problem-sources { margin-top: 9px; }
+  .sources-label { font-size: 10px; font-weight: 800; color: var(--text-muted); }
+  .problem-sources ul { margin: 5px 0 0; padding-left: 16px; }
+  .problem-sources li { font-size: 11.5px; line-height: 1.75; }
+  .problem-sources a { color: var(--primary); word-break: break-word; }
+  .problem-link { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 700; }
+  .problems-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    background: var(--surface-alt);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    margin: 6px 0 0;
+  }
+
+  .how-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .how-item { padding: 20px; }
+  .how-item h3 { margin: 8px 0 6px; font-size: 16px; }
+  .how-item p { margin: 0; font-size: 13px; color: var(--text-muted); }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 13px;
+  }
+
+  .boundary {
+    background: var(--primary-light);
+    border-radius: var(--radius);
+    padding: 24px;
+    font-size: 14px;
+  }
+  .boundary h2 { margin: 0 0 8px; font-size: 18px; }
+  .boundary p { margin: 0 0 10px; color: var(--text-muted); }
+
+  @media (max-width: 760px) {
+    .situation-grid, .problem-list, .how-grid { grid-template-columns: 1fr; }
+    .stage-head { flex-wrap: wrap; }
+    .stage-count { margin-left: 54px; }
+    .hero { padding-top: 40px; }
+    section { margin-bottom: 44px; }
+  }
+  @media (prefers-color-scheme: dark) {
+    .problem-type.analysis { background: #4a3610; color: #fcd34d; }
+  }
+</style>

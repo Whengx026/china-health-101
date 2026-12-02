@@ -1,0 +1,96 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const guides = (await getCollection('guides')).sort((a, b) => a.data.order - b.data.order);
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
+
+const groups = [
+  { key: 'urgent', label: 'Right now' },
+  { key: 'care', label: 'Finding care' },
+  { key: 'admin', label: 'Paperwork & language' },
+  { key: 'money', label: 'Payment & insurance' },
+  { key: 'followup', label: 'Medicine & follow-up' },
+];
+---
+
+<BaseLayout title="Guides" description="Problem-first guides for foreigners navigating healthcare in China.">
+  <section class="page-head">
+    <span class="eyebrow">Solutions, not theory</span>
+    <h1>Guides</h1>
+    <p>
+      Each guide starts with one problem you might actually have. Open the one that matches your situation,
+      follow the steps, and use the cards at the side when you need to show something to staff.
+    </p>
+  </section>
+
+  {groups.map((group) => {
+    const items = guides.filter((g) => g.data.category === group.key);
+    if (!items.length) return null;
+    return (
+      <section class="group">
+        <div class="section-head"><h2>{group.label}</h2><span class="count">{items.length} guides</span></div>
+        <div class="guide-list">
+          {items.map((guide) => (
+            <a href={`${base}guides/${guide.id.replace(/\.md$/, '')}/`} class="guide-row">
+              <span class:list={['urgency', guide.data.urgency]}>
+                {guide.data.urgency === 'now' ? 'NOW' : guide.data.urgency === 'soon' ? 'SOON' : 'ANYTIME'}
+              </span>
+              <span class="row-body">
+                <strong>{guide.data.title}</strong>
+                <span>{guide.data.summary}</span>
+              </span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    );
+  })}
+
+  <div class="disclaimer note">
+    These guides cover process only. They do not diagnose, recommend medicines, or interpret test results.
+  </div>
+</BaseLayout>
+
+<style>
+  .page-head { padding: 44px 0 26px; }
+  .page-head h1 { font-size: 36px; margin: 0 0 10px; }
+  .page-head p { max-width: 680px; color: var(--text-muted); margin: 0; }
+  section.group { margin-bottom: 38px; }
+  .count { font-size: 13px; color: var(--text-muted); }
+  .guide-list { display: flex; flex-direction: column; gap: 8px; }
+  .guide-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 15px 17px;
+    color: var(--text);
+  }
+  .guide-row:hover { text-decoration: none; border-color: var(--primary); }
+  .urgency {
+    flex: 0 0 64px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .06em;
+    padding: 4px 0;
+    border-radius: 5px;
+    background: var(--surface-alt);
+    color: var(--text-muted);
+  }
+  .urgency.now { background: var(--accent-light); color: var(--accent); }
+  .urgency.soon { background: var(--primary-light); color: var(--primary); }
+  .row-body { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+  .row-body strong { font-size: 16px; }
+  .row-body span { font-size: 13px; color: var(--text-muted); }
+  .arrow { color: var(--primary); font-weight: 700; }
+  .note { margin-bottom: 48px; }
+  @media (max-width: 600px) {
+    .guide-row { gap: 10px; padding: 13px; }
+    .urgency { flex-basis: 54px; font-size: 9px; }
+  }
+</style>

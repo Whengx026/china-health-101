@@ -37,24 +37,27 @@ const cards = [
   },
   {
     card_id: 'ER-003', title: '胸痛/呼吸困难', category: 'emergency', tier: 'yellow',
-    scenario: '胸部疼痛或喘不上气——属于急症，请立即就医',
+    scenario: '胸痛或喘不上气时，请立即寻求医疗帮助',
     phrases: [zh('我胸痛 / 喘不上气。'), en('I have chest pain / trouble breathing.'), ja('胸が痛い / 息が苦しいです。')],
     pronunciation: 'wǒ xiōng tòng / chuǎn bù shàng qì.',
     usage: '把屏幕转向医护人员；此卡仅说明症状，不构成诊断。',
+    review_note: '统一表述为「立即寻求医疗帮助」，可以吗？',
   },
   {
     card_id: 'ER-004', title: '药物过敏', category: 'emergency', tier: 'yellow',
-    scenario: '有药物过敏史，避免用错药',
-    phrases: [zh('我对青霉素过敏。'), en('I am allergic to penicillin.'), ja('ペニシリンにアレルギーがあります。')],
-    pronunciation: 'wǒ duì qīngméisù guòmǐn.',
-    usage: '把屏幕转向医护人员；请将具体过敏药名告知医生。',
+    scenario: '有药物过敏史，让医护知道你对什么药过敏',
+    phrases: [zh('我对某些药过敏（请看我的过敏清单）。'), en('I have a drug allergy (see my allergy list).'), ja('薬アレルギーがあります（アレルギーのある薬のリストを見せてください）。')],
+    pronunciation: 'wǒ duì mǒu xiē yào guòmǐn.',
+    usage: '把屏幕转向医护人员，并出示具体过敏药名或清单；不要只出示这张卡。',
+    review_note: '不写具体药名，只让用户出示过敏清单，可以吗？',
   },
   {
     card_id: 'ER-005', title: '我正在服药', category: 'emergency', tier: 'yellow',
-    scenario: '正在服用其他药物，避免药物相互作用',
+    scenario: '让医生知道你正在服用的其他药物',
     phrases: [zh('我现在正在吃这些药（出示药盒）。'), en('I am currently taking these medications (showing the box).'), ja('現在これらの薬を服用しています（箱を見せる）。')],
     pronunciation: 'wǒ xiànzài zhèngzài chī zhèxiē yào.',
     usage: '同时出示药盒或用药清单；请医生确认是否可以继续使用。',
+    review_note: '仅表达「正在服药」，不含剂量或调整建议，可以吗？',
   },
   {
     card_id: 'ER-006', title: '这里疼', category: 'emergency', tier: 'green',
@@ -69,6 +72,7 @@ const cards = [
     phrases: [zh('我在流血，止不住。'), en('I am bleeding and cannot stop it.'), ja('出血が止まりません。')],
     pronunciation: 'wǒ zài liúxuè, zhǐ bù zhù.',
     usage: '把屏幕转向医护人员；同时按住伤口。',
+    review_note: '保留「按住伤口」作为通用急救提示，可以吗？',
   },
   {
     card_id: 'ER-008', title: '我需要陪同', category: 'emergency', tier: 'green',
@@ -173,6 +177,7 @@ const cards = [
     phrases: [zh('这个药怎么吃？一天几次？饭前还是饭后？'), en('How should I take this medicine? How many times a day? Before or after meals?'), ja('この薬はどう飲みますか？1日何回？食前それとも食後？')],
     pronunciation: 'zhège yào zěnme chī? yītiān jǐ cì? fànqián háishì fànhòu?',
     usage: '把屏幕转向药师；请务必遵医嘱，此卡仅帮助提问。',
+    review_note: '只向药师提问，不含剂量或用法，可以吗？',
   },
   {
     card_id: 'PH-003', title: '我有过敏史', category: 'pharmacy', tier: 'yellow',
@@ -180,6 +185,7 @@ const cards = [
     phrases: [zh('我有过敏史，请核对一下这个药。'), en('I have allergies. Please double-check this medicine for me.'), ja('アレルギーがあります。この薬を確認してください。')],
     pronunciation: 'wǒ yǒu guòmǐn shǐ, qǐng héduì yíxià zhège yào.',
     usage: '把屏幕转向药师，并说明具体过敏物质。',
+    review_note: '只提醒药师核对，具体过敏物质由用户另写，可以吗？',
   },
   {
     card_id: 'PH-004', title: '要英文药名', category: 'pharmacy', tier: 'green',
@@ -217,6 +223,7 @@ const cards = [
     phrases: [zh('我头痛 / 发烧 / 咳嗽 / 肚子疼。'), en('I have a headache / fever / cough / stomachache.'), ja('頭が痛い / 熱がある / 咳が出る / お腹が痛いです。')],
     pronunciation: 'wǒ tóutòng / fāshāo / késou / dùzi téng.',
     usage: '选出符合的症状，或配合症状描述卡使用；此卡仅帮助表达。',
+    review_note: '只列举症状，不含诊断含义，可以吗？',
   },
   {
     card_id: 'CN-004', title: '要英文病历', category: 'consultation', tier: 'green',
@@ -261,6 +268,7 @@ for (const card of cards) {
     `usage:`,
     ...['zh', 'en', 'ja'].map((l) => `  ${l}: "${(descriptions[card.card_id]?.usage?.[l] ?? card.usage).replaceAll('"', '\\"')}"`),
     `medical_reviewed: ${card.tier === 'yellow' ? 'false' : 'true'}`,
+    ...(card.review_note ? [`review_note: "${card.review_note.replaceAll('"', '\\"')}"`] : []),
     'phrases:',
     ...card.phrases.map((p) =>
       `  - lang: ${p.lang}\n    flag: "${p.flag}"\n    label: "${p.label}"\n    text: "${p.text.replaceAll('"', '\\"')}"`

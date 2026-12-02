@@ -16,7 +16,9 @@ export const LANG_LABELS: Record<Lang, string> = {
 
 export const dict: Record<Lang, Record<string, string>> = {
   en: {
-    'nav.cards': 'Phrase Cards',
+    'nav.start': 'Start here',
+    'nav.guides': 'Guides',
+    'nav.cards': 'Cards',
     'nav.about': 'About',
     'brand': '101',
     'footer.free': 'Free · Open Source · CC BY-NC-SA 4.0',
@@ -78,7 +80,7 @@ export const dict: Record<Lang, Record<string, string>> = {
     'about.guide': 'Contributing guide',
 
     'feedback.title': 'Report an issue / request',
-    'feedback.subtitle': 'No GitHub account needed. We will turn this into an issue automatically.',
+    'feedback.subtitle': 'This opens a pre-filled GitHub issue. A GitHub account is needed to submit it.',
     'feedback.page': 'Page',
     'feedback.type': 'Type',
     'feedback.type.error': 'Wrong information',
@@ -111,6 +113,8 @@ export const dict: Record<Lang, Record<string, string>> = {
   },
 
   zh: {
+    'nav.start': '从这里开始',
+    'nav.guides': '解决方案',
     'nav.cards': '话术卡',
     'nav.about': '关于',
     'brand': '101',
@@ -173,7 +177,7 @@ export const dict: Record<Lang, Record<string, string>> = {
     'about.guide': '参与指南',
 
     'feedback.title': '纠错 / 提需求',
-    'feedback.subtitle': '不需要 GitHub 账号，我们会自动转成 Issue。',
+    'feedback.subtitle': '将打开一个已填好的 GitHub Issue，提交时需要 GitHub 账号。',
     'feedback.page': '页面',
     'feedback.type': '类型',
     'feedback.type.error': '信息错误',
@@ -206,6 +210,8 @@ export const dict: Record<Lang, Record<string, string>> = {
   },
 
   ja: {
+    'nav.start': 'はじめに',
+    'nav.guides': 'ガイド',
     'nav.cards': 'フレーズカード',
     'nav.about': '概要',
     'brand': '101',
@@ -268,7 +274,7 @@ export const dict: Record<Lang, Record<string, string>> = {
     'about.guide': '貢献ガイド',
 
     'feedback.title': '修正 / リクエスト',
-    'feedback.subtitle': 'GitHub アカウントは不要です。自動的に Issue に変換します。',
+    'feedback.subtitle': '入力済みの GitHub Issue が開きます。送信には GitHub アカウントが必要です。',
     'feedback.page': 'ページ',
     'feedback.type': '種類',
     'feedback.type.error': '情報の誤り',

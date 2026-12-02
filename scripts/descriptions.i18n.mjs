@@ -17,15 +17,15 @@ export const descriptions = {
     usage: { zh: '同时指向手机地图上的当前位置。', en: 'Also point to your current location on the map.', ja: '同時に地図アプリの現在地も指してください。' },
   },
   'ER-003': {
-    scenario: { zh: '胸部疼痛或喘不上气——属于急症，请立即就医', en: 'Chest pain or difficulty breathing — an emergency, seek care now', ja: '胸の痛みや息苦しさ — 緊急事態です。すぐ受診してください' },
+    scenario: { zh: '胸痛或喘不上气时，请立即寻求医疗帮助', en: 'Chest pain or trouble breathing — seek medical help immediately', ja: '胸の痛みや息苦しさがある時は、すぐ医療機関に助けを求めてください' },
     usage: { zh: '把屏幕转向医护人员；此卡仅说明症状，不构成诊断。', en: 'Turn the screen to medical staff; this only states symptoms, not a diagnosis.', ja: '画面を医療スタッフに向けてください。これは症状の表明であり診断ではありません。' },
   },
   'ER-004': {
-    scenario: { zh: '有药物过敏史，避免用错药', en: 'Have a drug allergy — avoid the wrong medication', ja: '薬のアレルギーがあり、誤った薬を避けたい時' },
-    usage: { zh: '把屏幕转向医护人员；请将具体过敏药名告知医生。', en: 'Turn the screen to medical staff; tell the doctor the specific drug.', ja: '画面を医療スタッフに向け、アレルギーのある薬名を医師に伝えてください。' },
+    scenario: { zh: '有药物过敏史，让医护知道你对什么药过敏', en: 'Have a drug allergy — show which drug it is', ja: '薬のアレルギーがある時、どの薬かを伝える' },
+    usage: { zh: '把屏幕转向医护人员，并出示具体过敏药名或清单；不要只出示这张卡。', en: 'Turn the screen to medical staff and show your specific allergy list — do not rely on this card alone.', ja: '画面を医療スタッフに向け、アレルギーのある薬のリストを見せてください。このカードだけに頼らないでください。' },
   },
   'ER-005': {
-    scenario: { zh: '正在服用其他药物，避免药物相互作用', en: 'Taking other medications — avoid drug interactions', ja: '他の薬を服用中で、相互作用を避けたい時' },
+    scenario: { zh: '让医生知道你正在服用的其他药物', en: 'Let the doctor know about other medicines you take', ja: '医師に現在服用中の他の薬を伝える時' },
     usage: { zh: '同时出示药盒或用药清单；请医生确认是否可以继续使用。', en: 'Also show the box or medication list; ask the doctor if you can continue.', ja: '薬の箱や服薬リストも見せ、続けて服用してよいか医師に確認してください。' },
   },
   'ER-006': {
