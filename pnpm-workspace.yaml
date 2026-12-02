@@ -1,0 +1,13 @@
+# 构建脚本白名单。
+# pnpm 10 读 onlyBuiltDependencies；pnpm 11/12 收紧后只认 allowBuilds，
+# 且要求每个带 install 脚本的包都明确写 true（允许）或 false（跳过）。
+# 两个键同时保留，让任意 pnpm 版本下 `pnpm install --frozen-lockfile` 都能通过。
+# 站点依赖 esbuild / sharp 的原生二进制，必须允许其构建脚本，否则 CI 报
+# ERR_PNPM_IGNORED_BUILDS，本地也拿不到编译产物。
+allowBuilds:
+  esbuild: true
+  sharp: true
+
+onlyBuiltDependencies:
+  - esbuild
+  - sharp

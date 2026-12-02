@@ -39,9 +39,13 @@ const tierKey: Record<string, string> = {
 const dateStr = typeof card.verifiedAt === 'string'
   ? card.verifiedAt
   : card.verifiedAt.toISOString().slice(0, 10);
+
+const zhText = card.phrases.find((p) => p.lang === 'zh')?.text || card.phrases[0]?.text || '';
+const copyId = `phrase-copy-${card.cardId.toLowerCase()}`;
+const fullscreenId = `phrase-full-${card.cardId.toLowerCase()}`;
 ---
 
-<article class:list={['phrase-card', { 'is-detail': detail }]} data-tier={card.tier}>
+<article class:list={['phrase-card', { 'is-detail': detail }]} data-tier={card.tier} id={fullscreenId}>
   <header>
     <div class="card-meta">
       <span class="card-id">{card.cardId}</span>
@@ -54,11 +58,19 @@ const dateStr = typeof card.verifiedAt === 'string'
   <div class="phrases">
     {card.phrases.map((p) => (
       <div class="phrase" data-lang={p.lang}>
-        <div class="phrase-label">{p.flag} {p.label}</div>
+        <div class="phrase-label">{p.flag} {p.label}{p.lang === 'zh' ? ' · for staff' : ''}</div>
         <div class="phrase-text">{p.text}</div>
       </div>
     ))}
   </div>
+
+  {detail && (
+    <div class="card-tools">
+      <button type="button" class="tool-btn copy-phrase" data-copy-target={copyId}>Copy Chinese</button>
+      <button type="button" class="tool-btn fullscreen-phrase">Show full screen</button>
+      <span id={copyId} hidden>{zhText}</span>
+    </div>
+  )}
 
   {detail && card.pronunciation && (
     <div class="pronunciation">
@@ -76,6 +88,42 @@ const dateStr = typeof card.verifiedAt === 'string'
     </p>
   </footer>
 </article>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.copy-phrase').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const target = document.getElementById(btn.dataset.copyTarget || '');
+      const text = target?.textContent?.trim() || '';
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+      }
+      btn.textContent = 'Copied';
+      window.setTimeout(() => { btn.textContent = 'Copy Chinese'; }, 1800);
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('.fullscreen-phrase').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest('.phrase-card') as HTMLElement | null;
+      if (!card) return;
+      if (document.fullscreenElement) {
+        document.exitFullscreen();
+      } else if (card.requestFullscreen) {
+        card.requestFullscreen();
+      }
+    });
+  });
+</script>
 
 <style>
   .phrase-card {
@@ -101,40 +149,27 @@ const dateStr = typeof card.verifiedAt === 'string'
     color: var(--text-muted);
     letter-spacing: .05em;
   }
-  h2 {
-    margin: 0;
-    font-size: 22px;
-    line-height: 1.3;
-  }
-  .scenario {
-    margin: 4px 0 0;
-    font-size: 13px;
-    color: var(--text-muted);
-  }
+  h2 { margin: 0; font-size: 22px; line-height: 1.3; }
+  .scenario { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
 
-  .phrases {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
+  .phrases { display: flex; flex-direction: column; gap: 10px; }
   .phrase {
     padding: 12px 14px;
     background: var(--bg);
     border-radius: 10px;
     border: 1px solid var(--border);
   }
-  /* 默认高亮中文（给医护看）；客户端 i18n 会按用户语言把高亮移到母语栏 */
+  /* 中文始终是给医护看的重点；用户母语只加一个标记 */
   .phrase[data-lang='zh'] {
     background: var(--primary-light);
     border-color: transparent;
   }
-  .phrase.is-user-lang {
-    background: var(--primary-light);
+  .phrase.is-user-lang:not([data-lang='zh']) {
     border-color: var(--primary);
     border-width: 2px;
   }
-  .phrase.is-user-lang .phrase-label::after {
-    content: ' ←';
+  .phrase.is-user-lang:not([data-lang='zh']) .phrase-label::after {
+    content: ' · your language';
     color: var(--primary);
   }
   .phrase-label {
@@ -150,6 +185,19 @@ const dateStr = typeof card.verifiedAt === 'string'
     word-break: break-word;
   }
 
+  .card-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tool-btn {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-muted);
+    border-radius: 7px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tool-btn:hover { border-color: var(--primary); color: var(--primary); }
+
   .pronunciation {
     font-size: 13px;
     color: var(--text-muted);
@@ -158,31 +206,33 @@ const dateStr = typeof card.verifiedAt === 'string'
     border-radius: 8px;
   }
 
-  footer {
-    border-top: 1px dashed var(--border);
-    padding-top: 10px;
-  }
-  .usage {
-    margin: 0 0 4px;
-    font-size: 13px;
-    color: var(--text);
-  }
-  .tier-note {
-    margin: 0;
-    font-size: 11px;
-    color: var(--text-muted);
-  }
+  footer { border-top: 1px dashed var(--border); padding-top: 10px; }
+  .usage { margin: 0 0 4px; font-size: 13px; }
+  .tier-note { margin: 0; font-size: 11px; color: var(--text-muted); }
 
-  /* 详情页：适合截图分享的独立卡片 */
-  .is-detail {
-    max-width: 480px;
-    margin: 0 auto;
-    padding: 28px;
-  }
+  .is-detail { max-width: 520px; margin: 0 auto; padding: 28px; }
   .is-detail h2 { font-size: 26px; }
   .is-detail .phrase-text { font-size: 20px; }
 
+  .phrase-card:fullscreen {
+    max-width: none;
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+    justify-content: center;
+    gap: 26px;
+    padding: 8vh 8vw;
+    overflow: auto;
+  }
+  .phrase-card:fullscreen h2 { font-size: clamp(28px, 5vw, 48px); }
+  .phrase-card:fullscreen .phrase-text { font-size: clamp(24px, 4.5vw, 42px); }
+  .phrase-card:fullscreen .phrase-label { font-size: 16px; }
+  .phrase-card:fullscreen .scenario,
+  .phrase-card:fullscreen footer,
+  .phrase-card:fullscreen .card-tools { font-size: 14px; }
+
   @media print {
     .phrase-card { box-shadow: none; break-inside: avoid; }
+    .card-tools { display: none; }
   }
 </style>

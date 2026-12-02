@@ -1,0 +1,219 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MiniPhrase from '../../components/MiniPhrase.astro';
+
+export async function getStaticPaths() {
+  const guides = await getCollection('guides');
+  return guides.map((entry) => ({
+    params: { slug: entry.id.replace(/\.md$/, '') },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
+const data = entry.data;
+const allCards = await getCollection('cards');
+const cardMap = new Map(allCards.map((card) => [card.data.card_id, card]));
+const relatedCards = data.cards
+  .map((id) => cardMap.get(id))
+  .filter((card): card is NonNullable<typeof card> => Boolean(card));
+
+const allGuides = (await getCollection('guides')).sort((a, b) => a.data.order - b.data.order);
+const index = allGuides.findIndex((g) => g.id === entry.id);
+const prev = index > 0 ? allGuides[index - 1] : null;
+const next = index < allGuides.length - 1 ? allGuides[index + 1] : null;
+const slugOf = (g: (typeof allGuides)[number]) => g.id.replace(/\.md$/, '');
+
+const urgencyLabel = data.urgency === 'now' ? 'Do this now' : data.urgency === 'soon' ? 'Before your visit' : 'Good to know';
+const tierLabel = data.tier === 'green' ? 'Process guidance' : data.tier === 'yellow' ? 'Needs medical review' : 'Medical content';
+---
+
+<BaseLayout title={data.title} description={data.summary}>
+  <div class="back"><a href={`${base}guides/`}>← All guides</a></div>
+
+  <article class="guide">
+    <header class="guide-head">
+      <div class="chips">
+        <span class:list={['chip', data.urgency]}>{urgencyLabel}</span>
+        <span class="chip ghost">{tierLabel}</span>
+      </div>
+      <h1>{data.title}</h1>
+      <p class="summary">{data.summary}</p>
+      <div class="quick">
+        <span class="quick-label">Short answer</span>
+        <p>{data.quick_answer}</p>
+      </div>
+    </header>
+
+    <div class="guide-layout">
+      <div class="guide-main card-surface prose">
+        <Content />
+      </div>
+
+      <aside class="guide-side">
+        {relatedCards.length > 0 && (
+          <section class="side-block">
+            <h2>Show this to staff</h2>
+            <p class="side-intro">Open a card, hold up your phone, and let the Chinese line do the talking.</p>
+            <div class="mini-list">
+              {relatedCards.map((card) => {
+                const zh = card.data.phrases.find((p) => p.lang === 'zh')?.text || card.data.phrases[0]?.text || '';
+                const en = card.data.phrases.find((p) => p.lang === 'en')?.text || zh;
+                return (
+                  <MiniPhrase
+                    cardId={card.data.card_id}
+                    title={card.data.title}
+                    zh={zh}
+                    en={en}
+                    href={`${base}cards/${card.data.card_id.toLowerCase()}/`}
+                  />
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        <section class="side-block caution">
+          <h2>Not medical advice</h2>
+          <p>
+            This guide covers the process. For diagnosis, medication, or test results, ask a qualified doctor
+            or pharmacist.
+          </p>
+        </section>
+
+        <section class="side-block meta">
+          <h2>About this guide</h2>
+          <p>Verified: {data.verified_at.toISOString().slice(0, 10)}</p>
+          <p>Applies to: {data.city.map((c) => (c === 'all' ? 'General' : c)).join(', ')}</p>
+          <p class="source">Source: {data.source}</p>
+        </section>
+      </aside>
+    </div>
+
+    <nav class="pager" aria-label="Guide navigation">
+      {prev ? <a href={`${base}guides/${slugOf(prev)}/`}>← {prev.data.title}</a> : <span></span>}
+      {next ? <a href={`${base}guides/${slugOf(next)}/`}>{next.data.title} →</a> : <span></span>}
+    </nav>
+  </article>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.copy-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const target = document.getElementById(btn.dataset.copyTarget || '');
+      const text = target?.textContent?.trim() || '';
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+      }
+      btn.textContent = 'Copied';
+      btn.classList.add('done');
+      window.setTimeout(() => {
+        btn.textContent = 'Copy Chinese';
+        btn.classList.remove('done');
+      }, 1800);
+    });
+  });
+</script>
+
+<style>
+  .back { padding: 24px 0 8px; font-size: 14px; }
+  .guide-head { padding: 16px 0 24px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .chip {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+  .chip.now { background: var(--accent-light); color: var(--accent); }
+  .chip.ghost { background: var(--surface-alt); color: var(--text-muted); }
+  .guide-head h1 { font-size: clamp(28px, 5vw, 38px); margin: 0 0 10px; }
+  .summary { font-size: 16px; color: var(--text-muted); margin: 0 0 20px; max-width: 720px; }
+  .quick {
+    border-left: 4px solid var(--primary);
+    background: var(--primary-light);
+    border-radius: 0 10px 10px 0;
+    padding: 14px 18px;
+  }
+  .quick-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+  .quick p { margin: 5px 0 0; font-size: 15px; font-weight: 600; }
+
+  .guide-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 20px;
+    align-items: start;
+  }
+  .guide-main { padding: 24px 28px; }
+  .guide-side { display: flex; flex-direction: column; gap: 14px; }
+  .side-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .side-block h2 { font-size: 15px; margin: 0 0 8px; }
+  .side-block p { margin: 0; font-size: 13px; color: var(--text-muted); }
+  .side-intro { margin-bottom: 12px !important; }
+  .mini-list { display: flex; flex-direction: column; gap: 10px; }
+  .side-block.caution { background: var(--accent-light); border-color: transparent; }
+  .side-block.caution h2 { color: var(--accent); }
+  .side-block.meta { font-size: 12px; }
+  .side-block.meta p { margin-bottom: 4px; }
+  .source { font-size: 11px; opacity: .85; }
+
+  .prose :global(h2) {
+    font-size: 19px;
+    margin: 26px 0 10px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--border);
+  }
+  .prose :global(h2:first-child) { margin-top: 0; }
+  .prose :global(p) { font-size: 15px; margin: 0 0 12px; }
+  .prose :global(ol), .prose :global(ul) { padding-left: 22px; margin: 0 0 14px; }
+  .prose :global(li) { margin-bottom: 9px; font-size: 15px; }
+  .prose :global(strong) { color: var(--text); }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 28px 0 52px;
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+  .pager a { font-weight: 700; }
+
+  @media (max-width: 860px) {
+    .guide-layout { grid-template-columns: 1fr; }
+    .guide-side { order: -1; }
+    .mini-list { display: grid; grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .guide-main { padding: 18px; }
+    .mini-list { grid-template-columns: 1fr; }
+  }
+</style>

@@ -17,7 +17,7 @@
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
     <button class="close" id="feedback-close" type="button" aria-label="Close">×</button>
     <h2 id="feedback-title" data-i18n="feedback.title">Report an issue / request</h2>
-    <p class="subtitle" data-i18n="feedback.subtitle">No GitHub account needed. We will turn this into an issue automatically.</p>
+    <p class="subtitle" data-i18n="feedback.subtitle">This opens a pre-filled GitHub issue. A GitHub account is needed to submit it.</p>
 
     <form id="feedback-form">
       <label>
@@ -66,8 +66,8 @@
 </div>
 
 <script>
-  // GitHub 仓库地址——部署前替换为真实地址
-  const REPO = 'https://github.com/example/china-health-101';
+  // GitHub 仓库地址
+  const REPO = import.meta.env.PUBLIC_REPO_URL || 'https://github.com/brivaya/china-health-101';
   const TITLE_PREFIX = '[Feedback]';
 
   const fab = document.getElementById('feedback-fab') as HTMLButtonElement;
