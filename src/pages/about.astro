@@ -1,34 +1,97 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const guides = await getCollection('guides');
+const cards = await getCollection('cards');
+const repoUrl = import.meta.env.PUBLIC_REPO_URL || 'https://github.com/brivaya/china-health-101';
 ---
 
-<BaseLayout title="About">
-  <section style="padding: 32px 0;">
-    <h1 style="font-size: 30px; margin: 0 0 16px;" data-i18n="about.title">About 101 Handbook</h1>
-    <p style="font-size: 16px; line-height: 1.9;" data-i18n="about.p1">
-      Many rules of seeking care in China are second nature to locals but a black box to foreigners.
-      101 Handbook turns these unwritten rules into steps you can follow and cards you can show to medical staff.
-    </p>
-    <p style="font-size: 15px; line-height: 1.9; color: var(--text-muted);" data-i18n="about.p2">
-      Free and open source under CC BY-NC-SA 4.0. We cover process only, never diagnosis.
-    </p>
-
-    <h2 style="font-size: 20px; margin: 36px 0 12px;" data-i18n="about.principles">Our principles</h2>
-    <ol style="line-height: 2;">
-      <li><strong data-i18n="about.p1_1">User experience first.</strong></li>
-      <li><strong data-i18n="about.p1_2">Engineering & automation.</strong></li>
-      <li><strong data-i18n="about.p1_3">Everyone can contribute, all without Git.</strong></li>
-    </ol>
-
-    <h2 style="font-size: 20px; margin: 36px 0 12px;" data-i18n="about.coverage">Current coverage</h2>
-    <p style="color: var(--text-muted); font-size: 15px; line-height: 1.8;" data-i18n="about.coverage.text">
-      30 phrase cards in Chinese, English and Japanese. Guangzhou & Hangzhou are Phase 1 field-check cities.
-    </p>
-
-    <h2 style="font-size: 20px; margin: 36px 0 12px;" data-i18n="about.join">Join us</h2>
-    <p style="color: var(--text-muted); font-size: 15px; line-height: 1.8;">
-      <span data-i18n="about.join.text">Found an error or want to adopt a city or language? Use the feedback button on any page.</span>
-      <a href="https://github.com/example/china-health-101/blob/main/CONTRIBUTING.md" data-i18n="about.guide">Contributing guide</a>.
+<BaseLayout title="About" description="Why this handbook exists and how it is maintained.">
+  <section class="page-head">
+    <span class="eyebrow">About the project</span>
+    <h1>A handbook for the moment you do not know what to do next</h1>
+    <p>
+      Getting care in China has a lot of unwritten steps: real-name registration, a department name you have
+      never heard of, a payment counter that does not take your card, and paperwork your insurer will reject
+      if you leave without it. 101 Handbook turns those problems into short, followable guides.
     </p>
   </section>
+
+  <div class="stats">
+    <div class="card-surface stat"><strong>{guides.length}</strong><span>problem-based guides</span></div>
+    <div class="card-surface stat"><strong>{cards.length}</strong><span>short phrase cards</span></div>
+    <div class="card-surface stat"><strong>0</strong><span>diagnoses or treatment plans</span></div>
+  </div>
+
+  <section class="block">
+    <h2>What we cover</h2>
+    <ul>
+      <li>Emergencies: 120, the emergency department, and triage</li>
+      <li>Finding the right care: community clinic, general hospital, international department</li>
+      <li>Registration with a passport, bookings, and cancellations</li>
+      <li>Payment methods, invoices, and itemised bills</li>
+      <li>Direct billing and insurance reimbursement</li>
+      <li>Pharmacy, results, follow-up, and working without Chinese</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2>What we do not do</h2>
+    <p>
+      We do not provide diagnosis, dosages, drug recommendations, or interpretations of test results.
+      Anything that needs medical judgement goes to a qualified doctor or pharmacist.
+    </p>
+    <p>
+      City-level hospital details and insurance networks are only published after someone checks them on site.
+      Until then they stay in the field-check checklist, not on the guides.
+    </p>
+  </section>
+
+  <section class="block">
+    <h2>How content is maintained</h2>
+    <p>
+      Markdown is the single source of truth. Guides, cards, and the printable sheet are generated from it.
+      Every guide and scene page carries a tier, a verification date, and a source note; every card carries a tier
+      and a verification date. Yellow-tier content is labelled as needing medical review before it is treated as
+      verified.
+    </p>
+  </section>
+
+  <section class="block cta">
+    <h2>Help make it accurate</h2>
+    <p>Found a step that is wrong or out of date? Tell us with the feedback button on any page, or open an issue.</p>
+    <a class="btn" href={`${repoUrl}/issues/new`} target="_blank" rel="noopener noreferrer">Open an issue →</a>
+    <a class="btn btn-outline" href={`${repoUrl}/blob/HEAD/CONTRIBUTING.md`} target="_blank" rel="noopener noreferrer">Contributing guide</a>
+  </section>
+
+  <p class="license">Free and open source under CC BY-NC-SA 4.0. Process guidance only, not medical advice.</p>
 </BaseLayout>
+
+<style>
+  .page-head { padding: 46px 0 24px; }
+  .page-head h1 { font-size: clamp(28px, 5vw, 38px); margin: 0 0 12px; max-width: 760px; }
+  .page-head p { max-width: 720px; color: var(--text-muted); margin: 0; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0 42px; }
+  .stat { padding: 18px; display: flex; flex-direction: column; gap: 3px; }
+  .stat strong { font-size: 28px; color: var(--primary); }
+  .stat span { font-size: 12px; color: var(--text-muted); }
+  section.block { margin-bottom: 38px; }
+  .block h2 { font-size: 20px; margin: 0 0 10px; }
+  .block p, .block li { font-size: 15px; color: var(--text-muted); }
+  .block ul { padding-left: 20px; }
+  .block li { margin-bottom: 6px; }
+  .cta {
+    background: var(--primary-light);
+    border-radius: var(--radius);
+    padding: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .cta h2 { width: 100%; }
+  .cta p { width: 100%; margin: 0 0 6px; }
+  .license { font-size: 12px; color: var(--text-muted); margin: 0 0 48px; }
+  @media (max-width: 600px) { .stats { grid-template-columns: 1fr; } }
+</style>

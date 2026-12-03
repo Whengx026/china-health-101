@@ -16,11 +16,13 @@ export const LANG_LABELS: Record<Lang, string> = {
 
 export const dict: Record<Lang, Record<string, string>> = {
   en: {
-    'nav.cards': 'Phrase Cards',
+    'nav.start': 'Start here',
+    'nav.guides': 'Guides',
+    'nav.cards': 'Cards',
     'nav.about': 'About',
     'brand': '101',
     'footer.free': 'Free · Open Source · CC BY-NC-SA 4.0',
-    'footer.disclaimer': 'For navigation only, not medical advice',
+    'footer.disclaimer': 'Process guidance only, not medical advice',
 
     'home.badge': 'Free · Open Source · Always Updated',
     'home.title1': 'Getting care in China,',
@@ -78,7 +80,7 @@ export const dict: Record<Lang, Record<string, string>> = {
     'about.guide': 'Contributing guide',
 
     'feedback.title': 'Report an issue / request',
-    'feedback.subtitle': 'No GitHub account needed. We will turn this into an issue automatically.',
+    'feedback.subtitle': 'This opens a pre-filled GitHub issue. A GitHub account is needed to submit it.',
     'feedback.page': 'Page',
     'feedback.type': 'Type',
     'feedback.type.error': 'Wrong information',
@@ -111,6 +113,8 @@ export const dict: Record<Lang, Record<string, string>> = {
   },
 
   zh: {
+    'nav.start': '从这里开始',
+    'nav.guides': '解决方案',
     'nav.cards': '话术卡',
     'nav.about': '关于',
     'brand': '101',
@@ -173,7 +177,7 @@ export const dict: Record<Lang, Record<string, string>> = {
     'about.guide': '参与指南',
 
     'feedback.title': '纠错 / 提需求',
-    'feedback.subtitle': '不需要 GitHub 账号，我们会自动转成 Issue。',
+    'feedback.subtitle': '将打开一个已填好的 GitHub Issue，提交时需要 GitHub 账号。',
     'feedback.page': '页面',
     'feedback.type': '类型',
     'feedback.type.error': '信息错误',
@@ -206,6 +210,8 @@ export const dict: Record<Lang, Record<string, string>> = {
   },
 
   ja: {
+    'nav.start': 'はじめに',
+    'nav.guides': 'ガイド',
     'nav.cards': 'フレーズカード',
     'nav.about': '概要',
     'brand': '101',
@@ -227,7 +233,7 @@ export const dict: Record<Lang, Record<string, string>> = {
     'home.f3.title': '多言語・ローカル対応',
     'home.f3.desc': '英語中心、コミュニティによる多言語校正。広州・杭州を最初に現地確認。',
     'home.boundary.title': '扱わないこと',
-    'home.boundary.text': '診断、用药量、治療計画は提供しません。医療判断が必要な場合は資格のある専門機関にご相談ください。すべての内容に分级を付け、黄色は医療責任者の確認を経て公開します。',
+    'home.boundary.text': '診断、薬の量、治療計画は提供しません。医療判断が必要な場合は資格のある専門機関にご相談ください。すべての内容に段階を付け、黄色は医療責任者の確認を経て公開します。',
     'home.cta.title': 'より良くする',
     'home.cta.text': '情報の誤り、語学、都市の担当など — Git は不要です。フォームに記入するだけです。',
     'home.cta.btn': '貢献する',
@@ -245,7 +251,7 @@ export const dict: Record<Lang, Record<string, string>> = {
     'card.back': 'カード一覧に戻る',
     'card.print': '印刷 / PDF保存',
     'card.feedback': '情報の誤りを報告',
-    'card.tip': 'このカードは意思表示の補助です。医療アドバイスではありません。診断・用药・治療は資格のある医療専門家にご相談ください。',
+    'card.tip': 'このカードは意思表示の補助です。医療アドバイスではありません。診断・薬・治療は資格のある医療専門家にご相談ください。',
     'card.tier.green': '一般フレーズ',
     'card.tier.yellow': '医療確認が必要',
     'card.tier.red': '医療コンテンツ',
@@ -255,7 +261,7 @@ export const dict: Record<Lang, Record<string, string>> = {
     'card.pending': '医療確認待ち',
 
     'about.title': '101 ガイドについて',
-    'about.p1': '中国の受診ルール — 受付、診療科、支払い、保険、薬局 — は現地の人には常識ですが、外国人には分かりにくいものです。101 ガイドは这些暗黙のルールを、実行できる手順と見せるカードに翻訳します。',
+    'about.p1': '中国の受診ルール — 受付、診療科、支払い、保険、薬局 — は現地の人には常識ですが、外国人には分かりにくいものです。101 ガイドはこうした暗黙のルールを、実行できる手順と見せるカードに翻訳します。',
     'about.p2': 'CC BY-NC-SA 4.0 のもと、無料・オープンソースです。手続きのみを扱い、診断は行いません — 医療判断は専門家へ誘導します。',
     'about.principles': '設計原則',
     'about.p1_1': 'ユーザー体験優先 — 旅の流れに沿い、スマホ1画面で読め、カードはスクリーンショット可能。',
@@ -268,7 +274,7 @@ export const dict: Record<Lang, Record<string, string>> = {
     'about.guide': '貢献ガイド',
 
     'feedback.title': '修正 / リクエスト',
-    'feedback.subtitle': 'GitHub アカウントは不要です。自動的に Issue に変換します。',
+    'feedback.subtitle': '入力済みの GitHub Issue が開きます。送信には GitHub アカウントが必要です。',
     'feedback.page': 'ページ',
     'feedback.type': '種類',
     'feedback.type.error': '情報の誤り',

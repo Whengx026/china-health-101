@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { dict } from '../i18n/ui';
 
 const allCards = await getCollection('cards');
 const sortedCards = allCards.sort((a, b) => a.data.card_id.localeCompare(b.data.card_id));
@@ -27,17 +28,13 @@ const categories = [
           <option value="en">English</option>
           <option value="ja">日本語</option>
           <option value="zh">中文</option>
-          <option value="ko">한국어</option>
-          <option value="ru">Русский</option>
-          <option value="ar">العربية</option>
-          <option value="fr">Français</option>
         </select>
       </label>
       <label>
         <span data-i18n="print.cat">Category</span>
         <select id="print-cat">
           {categories.map((c) => (
-            <option value={c.key} data-i18n={c.i18n}>{c.key}</option>
+            <option value={c.key} data-i18n={c.i18n}>{dict.en[c.i18n]}</option>
           ))}
         </select>
       </label>
@@ -75,7 +72,7 @@ const categories = [
   <script>
     const langSelect = document.getElementById('print-lang');
     const catSelect = document.getElementById('print-cat');
-    const langLabels = { en: 'English', ja: '日本語', zh: '中文', ko: '한국어', ru: 'Русский', ar: 'العربية', fr: 'Français' };
+    const langLabels = { en: 'English', ja: '日本語', zh: '中文' };
 
     // 目标语言切换：从 DOM 的 data-phrases 读取多语话术（无需额外序列化）
     function updateLang(lang) {

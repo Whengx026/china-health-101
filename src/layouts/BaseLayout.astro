@@ -8,7 +8,15 @@ interface Props {
   description?: string;
 }
 
-const { title, description = 'Free, open-source healthcare navigation handbook for foreigners in China.' } = Astro.props;
+const { title, description = 'Practical, step-by-step help for foreigners navigating healthcare in China. No diagnosis — just solutions to the process.' } = Astro.props;
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
+const repoUrl = import.meta.env.PUBLIC_REPO_URL || 'https://github.com/brivaya/china-health-101';
+const rawPath = Astro.url.pathname;
+const baseNoSlash = base.replace(/\/$/, '');
+// 首页在带 base 构建时 pathname 可能是 "/china-health-101"（无尾斜杠），单独归一化为 "/"
+const path = rawPath.startsWith(base) ? '/' + rawPath.slice(base.length) : (rawPath === baseNoSlash ? '/' : rawPath);
+const isHome = path === '/' || path === '' || path === '/index.html' || path === 'index.html';
+const isActive = (prefix: string) => prefix === '/' ? isHome : path.startsWith(prefix);
 ---
 
 <!doctype html>
@@ -17,21 +25,24 @@ const { title, description = 'Free, open-source healthcare navigation handbook f
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#136b56" />
     <meta name="generator" content={Astro.generator} />
-    <title>{title} · 101</title>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title} · 101 Handbook</title>
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
   </head>
   <body>
     <header class="site-header">
       <div class="container">
-        <a href="/" class="brand">101<span>·</span></a>
+        <a href={base} class="brand">101<span>·</span></a>
         <div class="header-right">
-          <nav>
-            <a href="/cards/" data-i18n="nav.cards">Phrase Cards</a>
-            <a href="/print/" data-i18n="print.nav.print">Print</a>
-            <a href="/about/" data-i18n="nav.about">About</a>
+          <nav aria-label="Main navigation">
+            <a href={base} class:list={{ active: isActive('/') }} data-i18n="nav.start">Start here</a>
+            <a href={`${base}guides/`} class:list={{ active: isActive('/guides/') }} data-i18n="nav.guides">Guides</a>
+            <a href={`${base}cards/`} class:list={{ active: isActive('/cards/') }} data-i18n="nav.cards">Cards</a>
+            <a href={`${base}print/`} class:list={{ active: isActive('/print/') }} data-i18n="print.nav.print">Print</a>
+            <a href={`${base}about/`} class:list={{ active: isActive('/about/') }} data-i18n="nav.about">About</a>
           </nav>
-          <div class="lang-switch" role="group" aria-label="Language">
+          <div class="lang-switch" role="group" aria-label="Interface language">
             {SUPPORTED_LANGS.map((lang) => (
               <button
                 type="button"
@@ -52,10 +63,11 @@ const { title, description = 'Free, open-source healthcare navigation handbook f
     <footer class="site-footer">
       <div class="container">
         <p>
-          <span data-i18n="footer.free">Free · Open Source · CC BY-NC-SA 4.0</span> ｜
-          <a href="https://github.com/example/china-health-101">GitHub</a> ｜
-          <span data-i18n="footer.disclaimer">For navigation only, not medical advice</span>
+          <span data-i18n="footer.free">Free · Open Source · CC BY-NC-SA 4.0</span>
+          ｜ <a href={repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+          ｜ <span data-i18n="footer.disclaimer">Process guidance only, not medical advice</span>
         </p>
+        <p>Built for people who just want to know what to do next.</p>
       </div>
     </footer>
 
@@ -67,36 +79,3 @@ const { title, description = 'Free, open-source healthcare navigation handbook f
     </script>
   </body>
 </html>
-
-<style>
-  .header-right {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-  .lang-switch {
-    display: flex;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    overflow: hidden;
-  }
-  .lang-switch button {
-    background: var(--surface);
-    color: var(--text-muted);
-    border: none;
-    border-right: 1px solid var(--border);
-    padding: 4px 8px;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .lang-switch button:last-child { border-right: none; }
-  .lang-switch button.active {
-    background: var(--primary);
-    color: #fff;
-  }
-  @media (max-width: 560px) {
-    .header-right { gap: 10px; }
-    .site-header nav { gap: 10px; font-size: 13px; }
-  }
-</style>
